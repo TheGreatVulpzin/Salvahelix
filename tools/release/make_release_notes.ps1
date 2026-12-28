@@ -1,0 +1,40 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)][string]$Version,
+    [Parameter(Mandatory = $true)][string]$ChangelogFile,
+    [string]$Summary,
+    [string]$Output
+)
+
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+$repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+if ($Version -notmatch '^v\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$') {
+    throw 'Use a version tag such as v0.1.0 or v0.1.0-rc1.'
+}
+if ([string]::IsNullOrWhiteSpace($Summary)) {
+    $kind = & git -C $repo for-each-ref '--format=%(objecttype)' "refs/tags/$Version"
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot read tag metadata.' }
+    if ($LASTEXITCODE -eq 0 -and $kind -eq 'tag') {
+        $text = & git -C $repo for-each-ref '--format=%(contents)' "refs/tags/$Version"
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot read the annotated tag message.' }
+        $Summary = ($text -join "`n").Trim()
+    }
+}
+if ([string]::IsNullOrWhiteSpace($Summary)) {
+    $Summary = 'New version.'
+    Write-Warning 'The release summary is empty. Using "New version.".'
+}
+$changelog = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $ChangelogFile)).Trim()
+# Keep generated changes inside the template section.
+$changelog = [regex]::Replace($changelog, '(?m)^#{1,6}\s+.*(?:\r?\n|$)', '').Trim()
+$values = @{ summary = $Summary.Trim(); changelog = $changelog }
+$template = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'release-notes.md'))
+$body = [regex]::Replace($template, '\{(summary|changelog)\}', {
+    param($match)
+    $values[$match.Groups[1].Value]
+})
+if (-not $Output) { $Output = Join-Path $repo 'build\package\release-notes.md' }
+New-Item -ItemType Directory -Path ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($Output))) -Force | Out-Null
+[IO.File]::WriteAllText([IO.Path]::GetFullPath($Output), $body, [Text.UTF8Encoding]::new($false))
+return [IO.Path]::GetFullPath($Output)

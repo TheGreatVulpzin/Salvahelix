@@ -46,6 +46,7 @@ final class App {
         String ap = System.getenv("APPDATA");
         cfgFile = new File(System.getProperty("salva.config", (ap == null ? System.getProperty("user.home") + "/.salvahelix" : ap + "/Salvahelix")), "config.properties");
         try (InputStream in = new FileInputStream(cfgFile)) { CFG.load(in); } catch (IOException e) { /* primeira vez */ }
+        if (cfg("icone", "").equals("helice")) CFG.remove("icone"); // opcao da 1.1 que saiu
         SwingUtilities.invokeLater(() -> new App().build(null));
     }
 
@@ -58,8 +59,8 @@ final class App {
     static BufferedImage small() { BufferedImage t = WinIcons.pack("titulo"); return t != null && cfg("icone", "Salvahelix,0").equals("Salvahelix,0") ? t : icon(); }
     static BufferedImage icon() {
         String[] c = cfg("icone", "Salvahelix,0").split(",");
-        if (c.length == 2) try { List<BufferedImage> l = WinIcons.load(c[0]); int i = Integer.parseInt(c[1]); if (i >= 0 && i < l.size()) return l.get(i); } catch (NumberFormatException e) { /* usa a helice */ }
-        return WinIcons.helix();
+        if (c.length == 2) try { List<BufferedImage> l = WinIcons.load(c[0]); int i = Integer.parseInt(c[1]); if (i >= 0 && i < l.size()) return l.get(i); } catch (NumberFormatException e) { /* usa o primeiro */ }
+        return WinIcons.load("Salvahelix").get(0);
     }
 
     /** Monta (ou remonta, ao trocar idioma ou tamanho) a janela. */
@@ -314,7 +315,6 @@ final class App {
         Runnable fill = () -> { md.clear(); WinIcons.load((String) file.getSelectedItem()).forEach(md::addElement); none.setVisible(md.isEmpty()); if (!md.isEmpty()) li.setSelectedIndex(0); };
         put(d.p, lbl(get("iconFile"), file), 12, 30, 54, 21); put(d.p, file, 68, 30, 160, 21); put(d.p, lbl(get("iconPick"), li), 12, 55, 200, 16); put(d.p, none, 24, 80, 200, 18); put(d.p, sp, 12, 73, 306, 94);
         file.addActionListener(e -> fill.run()); fill.run(); try { if (cur.startsWith(file0 + ",")) li.setSelectedIndex(Integer.parseInt(cur.split(",")[1])); } catch (NumberFormatException e) { /* fica no primeiro */ }
-        put(d.p, new Btn(get("iconOwn"), () -> { res[0] = "helice"; d.dispose(); }), 12, 174, 75, 23);
         Btn ok = put(d.p, new Btn(get("ok"), () -> { if (li.getSelectedIndex() >= 0) res[0] = file.getSelectedItem() + "," + li.getSelectedIndex(); d.dispose(); }), 162, 174, 75, 23);
         put(d.p, new Btn(get("cancel"), d::dispose), 243, 174, 75, 23); d.open(ok); return res[0];
     }

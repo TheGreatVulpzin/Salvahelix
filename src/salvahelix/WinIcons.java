@@ -1,7 +1,5 @@
 package salvahelix;
 
-import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.*;
@@ -19,7 +17,7 @@ final class WinIcons {
             if (n.equals("Salvahelix")) {
                 List<BufferedImage> l = new ArrayList<>(); File[] fs = new File(Engine.appDir(), "icones/programa").listFiles((d, f) -> f.endsWith(".png"));
                 if (fs != null) { Arrays.sort(fs); for (File f : fs) try { BufferedImage im = ImageIO.read(f); if (im != null) l.add(im); } catch (IOException e) { /* pula */ } }
-                return l.isEmpty() ? List.of(helix()) : l;
+                return l.isEmpty() ? List.of(new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB)) : l;
             }
             String root = System.getenv("SystemRoot") == null ? "C:\\Windows" : System.getenv("SystemRoot");
             for (String d : new String[] {root + "/SystemResources/" + n + ".mun", root + "/System32/" + n, root + "/SysWOW64/" + n}) {
@@ -101,18 +99,5 @@ final class WinIcons {
     /** Imagem da pasta app/icones, ou null se nao houver (ai o programa usa os desenhos proprios). */
     static synchronized BufferedImage pack(String name) {
         return PACK.computeIfAbsent(name, n -> { try { return Optional.ofNullable(ImageIO.read(new File(Engine.appDir(), "icones/" + n + ".png"))); } catch (IOException e) { return Optional.empty(); } }).orElse(null);
-    }
-
-    /** Icone proprio: helice amarela e ciano. */
-    static BufferedImage helix() {
-        BufferedImage im = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = im.createGraphics();
-        int[][] y = {{2, 0, 3, 2}, {4, 2, 3, 2}, {7, 4, 3, 2}, {10, 6, 3, 3}, {7, 9, 3, 2}, {4, 11, 3, 2}, {2, 13, 3, 3}};
-        int[][] c = {{11, 0, 3, 2}, {9, 2, 3, 2}, {3, 6, 3, 3}, {9, 11, 3, 2}, {11, 13, 3, 3}};
-        g.setColor(new Color(0x000080)); g.fillRect(0, 0, 32, 32);
-        g.setColor(Color.YELLOW); for (int[] r : y) g.fillRect(r[0] * 2, r[1] * 2, r[2] * 2, r[3] * 2);
-        g.setColor(Color.CYAN); for (int[] r : c) g.fillRect(r[0] * 2, r[1] * 2, r[2] * 2, r[3] * 2);
-        g.dispose();
-        return im;
     }
 }

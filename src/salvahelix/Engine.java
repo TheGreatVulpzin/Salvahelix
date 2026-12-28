@@ -54,7 +54,7 @@ final class Engine {
             if (st.hasKey) pl = pl.replaceFirst("(?s)<transposition>.*?</transposition>", "<transposition>" + (q.key < 2 ? 72 + q.key : 60 + q.key) + "</transposition>");
             xml = xml.substring(0, i) + pl;
         }
-        SongContext c = SongUtils.generateSong(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)), f.toURI().toString(), q.name.trim());
+        SongContext c = SongUtils.generateSong(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)), f.toURI().toASCIIString() /* o XInclude recusa acentos no caminho */, q.name.trim());
         MidiPlayer mp = (MidiPlayer) c.getPlayer();
         Sequence raw = mp.renderSequence(c);
         int bpm = mp.getMilliBPM() / 1000, bars = c.getStructure().getBars();

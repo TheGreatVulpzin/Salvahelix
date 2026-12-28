@@ -39,7 +39,7 @@ final class Lang {
         t("based", "Baseado no SoundHelix 0.9,\nde Thomas Schürger.", "Based on SoundHelix 0.9,\nby Thomas Schürger."); t("license", "Software livre, licença GPL versão 3.", "Free software, GPL version 3 license.");
         t("setTitle", "Opções", "Options"); t("language", "Idioma:", "Language:"); t("notes", "Escrita do tom:", "Key names:"); t("defKey", "Tom padrão:", "Default key:"); t("unit", "Duração em:", "Length in:");
         t("size", "Tamanho:", "Size:"); t("sizeAuto", "Automático", "Automatic"); t("icon", "Ícone:", "Icon:"); t("change", "&Trocar...", "C&hange...");
-        t("iconTitle", "Trocar ícone", "Change icon"); t("iconFile", "Arquivo:", "File:"); t("iconPick", "Escolha um ícone:", "Choose an icon:"); t("iconOwn", "&Hélice", "&Helix"); t("iconNone", "Nenhum ícone encontrado.", "No icons found.");
+        t("iconTitle", "Trocar ícone", "Change icon"); t("iconFile", "Arquivo:", "File:"); t("iconPick", "Escolha um ícone:", "Choose an icon:"); t("iconNone", "Nenhum ícone encontrado.", "No icons found.");
         t("min", "Minimizar", "Minimize"); t("close", "Fechar", "Close");
     }
 }

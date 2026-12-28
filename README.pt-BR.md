@@ -57,7 +57,7 @@ O resultado fica em `build/app/Salvahelix.jar`.
 - `src/com/soundhelix`: o SoundHelix, com correções.
 - `app`: os estilos, os sons e os ícones. Para trocar um ícone, troque o `.png` em `app/icones`.
 - `res`: a fonte pixelada e o script que faz ela.
-- `launcher`: o código do `Salvahelix.exe`, compilado com o [Zig](https://ziglang.org).
+- `launcher`: o código do `Salvahelix.exe`, compilado com o MSVC.
 
 ## Créditos
 

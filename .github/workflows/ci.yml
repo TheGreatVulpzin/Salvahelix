@@ -1,0 +1,45 @@
+# Builds the program and checks that the same name still makes the same song, on Windows and on Linux.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Build the program
+        shell: cmd
+        run: .\compilar.bat
+      - name: Same name, same song
+        shell: cmd
+        run: tools\test.bat
+      - name: Build the launcher
+        shell: cmd
+        run: tools\build_launcher.bat
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Build the program
+        run: sh ./compilar.sh
+      - name: Same name, same song
+        run: |
+          EXPORTS=java.desktop/com.sun.media.sound=ALL-UNNAMED
+          javac -nowarn --add-exports $EXPORTS -encoding UTF-8 -cp build/app/Salvahelix.jar -d build/tests tests/salvahelix/EngineTest.java
+          java --add-exports $EXPORTS -cp build/app/Salvahelix.jar:build/tests salvahelix.EngineTest

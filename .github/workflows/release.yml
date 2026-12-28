@@ -1,0 +1,109 @@
+name: Release package
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to release (for example v1.1.0)
+        required: true
+        type: string
+      summary:
+        description: Release summary (defaults to the annotated tag message)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      # The checkout action can replace an annotated tag with its commit. The summary needs the tag message.
+      - name: Read the annotated tag
+        run: |
+          git fetch --force origin "refs/tags/${env:RELEASE_TAG}:refs/tags/${env:RELEASE_TAG}"
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot read the version tag.' }
+      - name: Check the version tag
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$') {
+            throw 'Use an existing tag such as v1.1.0 or v1.1.0-rc1.'
+          }
+          $tagCommit = git rev-parse --verify "refs/tags/$env:RELEASE_TAG^{commit}"
+          if ($LASTEXITCODE -ne 0) { throw 'The version tag does not exist.' }
+          $headCommit = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $tagCommit -ne $headCommit) {
+            throw 'The checkout does not match the version tag.'
+          }
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        with:
+          arch: x64
+      - name: Build the program
+        shell: cmd
+        run: .\compilar.bat
+      - name: Same name, same song
+        shell: cmd
+        run: tools\test.bat
+      - name: Build the launcher
+        shell: cmd
+        run: tools\build_launcher.bat
+      - name: Make the package
+        id: package
+        run: |
+          $package = & .\tools\release\make_package.ps1 -Version $env:RELEASE_TAG | Select-Object -Last 1
+          "zip=$($package.Zip)" >> $env:GITHUB_OUTPUT
+          "checksum=$($package.Checksum)" >> $env:GITHUB_OUTPUT
+      - name: Make the release body
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_SUMMARY: ${{ inputs.summary }}
+        run: |
+          $arguments = @('api', '--method', 'POST', "repos/$env:GH_REPO/releases/generate-notes",
+            '-f', "tag_name=$env:RELEASE_TAG")
+          $previous = git describe --tags --abbrev=0 --match 'v[0-9]*' "$env:RELEASE_TAG^" 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            $arguments += @('-f', "previous_tag_name=$previous")
+            Write-Host "Changes since $previous"
+          } else {
+            Write-Host 'First version release: include all changes.'
+          }
+          $response = & gh @arguments
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub release note generation failed.' }
+          $changelog = Join-Path $env:RUNNER_TEMP 'changelog.md'
+          [IO.File]::WriteAllText($changelog, (($response -join "`n") | ConvertFrom-Json).body, [Text.UTF8Encoding]::new($false))
+          & .\tools\release\make_release_notes.ps1 -Version $env:RELEASE_TAG -ChangelogFile $changelog -Summary $env:RELEASE_SUMMARY
+          if (-not (Test-Path -LiteralPath 'build/package/release-notes.md')) { throw 'The release body is missing.' }
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PACKAGE_ZIP: ${{ steps.package.outputs.zip }}
+          PACKAGE_CHECKSUM: ${{ steps.package.outputs.checksum }}
+        run: |
+          $arguments = @('release', 'create', $env:RELEASE_TAG, '--verify-tag',
+            '--title', "Salvahelix $env:RELEASE_TAG", '--notes-file', 'build/package/release-notes.md',
+            $env:PACKAGE_ZIP, $env:PACKAGE_CHECKSUM)
+          if ($env:RELEASE_TAG.Contains('-')) { $arguments += @('--prerelease', '--latest=false') }
+          & gh @arguments
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed.' }

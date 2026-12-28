@@ -12,7 +12,14 @@ Gerador de músicas aleatórias para Windows, em Java/Swing, com visual de Windo
 
 `compilar.bat` e `abrir.bat` (JDK 17+). Testados no Windows 10 com o JDK 21 em 28/12/2026. O resultado vai para `build/app/`.
 
-O pacote final é: `Salvahelix.exe` + `app/` (jar, estilos, sons) + `java/` (JRE 25 para Windows, tirado do pacote jdk4py do PyPI) + `LICENSES/` + `LEIA-ME.txt`. O `.exe` sai de `launcher/` com Zig: `zig rc` no `.rc` e `zig cc -target x86_64-windows-gnu -O2 -s -Wl,--subsystem,windows`.
+## Release
+
+Mesmo estilo do OpenSubRosa24. Uma tag anotada `vX.Y.Z` dispara `.github/workflows/release.yml`: compila, testa, monta `Salvahelix-<tag>.zip` com o `.sha256` e publica. A mensagem da tag vira o texto da release. Tag com `-` vira pre-release. Confirmar com o Vulpzin antes de enviar a tag.
+
+- Local: `compilar.bat`, `tools\test.bat`, `tools\build_launcher.bat` (MSVC) e `tools\release\make_package.ps1 -Version v1.1.0`. O resultado vai para `build/package/`.
+- Mudar a versão em `Lang.java` e em `launcher/salva.rc`. O pacote falha se a tag não bater.
+- O zip traz `Salvahelix.exe`, `app/`, `java/` (feito com o `jlink` do JDK 21), `LICENSES/`, `LICENSE`, `LEIA-ME.txt` e `version.txt`.
+- `tests/salvahelix/EngineTest.java` compara as músicas com as da 1.1. Se ele falhar, o mesmo nome passou a gerar outra música.
 
 ## Código (`src/salvahelix`)
 
@@ -29,7 +36,7 @@ O pacote final é: `Salvahelix.exe` + `app/` (jar, estilos, sons) + `java/` (JRE
 - Cada estilo tem limite de compassos (`minBars`/`maxBars` em `Engine.STYLES`). Fora dele, o SoundHelix entra em laço infinito; por isso há limite de 8 s.
 - Precisa de `--add-exports java.desktop/com.sun.media.sound=ALL-UNNAMED`.
 - Ao mudar as fontes em `res/`, usar `res/fonte.py` (pixels de 13 px da MS Sans Serif do Wine).
-- Os ícones de `app/icones` vão no repositório, por decisão do Vulpzin (28/12/2026). São da Microsoft e a GPL não os cobre. O ícone do `.exe` no repositório ainda é a hélice própria.
+- Os ícones de `app/icones` vão no repositório, por decisão do Vulpzin (28/12/2026). São da Microsoft e a GPL não os cobre. O ícone do `.exe` é o teclado com notas, o mesmo do pacote da 1.1.
 - O exemplo Popcorn do SoundHelix ficou de fora por causa da melodia protegida.
 
 ## Preferências do Vulpzin neste projeto
