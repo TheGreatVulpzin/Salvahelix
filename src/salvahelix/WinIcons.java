@@ -9,7 +9,7 @@ import java.nio.file.Files;
 import java.util.*;
 import javax.imageio.ImageIO;
 
-/** Le os icones classicos dos arquivos do Windows do proprio usuario (nada da Microsoft vai junto com o programa). */
+/** Le os icones da pasta app/icones e os icones classicos dos arquivos do Windows do usuario. */
 final class WinIcons {
     static final String[] FILES = {"Salvahelix", "pifmgr.dll", "moricons.dll", "shell32.dll"};
     private static final Map<String, List<BufferedImage>> CACHE = new HashMap<>();

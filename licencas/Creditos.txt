@@ -9,4 +9,7 @@ Fonte: MS Sans Serif do projeto Wine, por Huw D M Davies e Dmitry Timoshkov
 (LGPL 2.1), convertida dos bitmaps de 13 pixels: https://www.winehq.org
 O programa que faz a conversão está em res/fonte.py.
 
+Ícones (app/icones): ícones do Windows 98, da Microsoft, tirados do pacote
+"cool old icons". A licença GPL deste projeto não cobre esses ícones.
+
 Sons: TimGM6mb, por Tim Brechbill (GPL versão 2: TimGM6mb.txt e GPL-2.txt).

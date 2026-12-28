@@ -180,6 +180,8 @@ final class W98 {
     static class Group extends JPanel {
         final String title;
         Group(String t) { super(null); title = t; setOpaque(false); }
+        /** As setas do BPM ficam sobre o campo: sem isto, ele se redesenha por cima delas. */
+        @Override public boolean isOptimizedDrawingEnabled() { return false; }
         @Override protected void paintComponent(Graphics g) {
             int w = getWidth() / S, h = getHeight() / S; edge(g, SHADOW, Color.WHITE, 0, 5, w, h - 5); edge(g, Color.WHITE, SHADOW, 1, 6, w - 2, h - 7);
             rect(g, FACE, 8, 5, width(title, false) + 5, 2); text(g, title, 11, 10, false, Color.BLACK);
