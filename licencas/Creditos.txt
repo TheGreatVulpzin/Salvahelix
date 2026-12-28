@@ -1,0 +1,12 @@
+Salvahelix - feito por Vulpzin e Feliperia. Licença: GPL versão 3 (LICENSE).
+
+Baseado no SoundHelix 0.9, de Thomas Schürger (GPL versão 3), modificado em
+dezembro de 2026: https://www.soundhelix.com
+Principais mudanças: pads seguem a semente da música, notas presas no fim do
+MIDI corrigidas, log4j e comandos externos retirados.
+
+Fonte: MS Sans Serif do projeto Wine, por Huw D M Davies e Dmitry Timoshkov
+(LGPL 2.1), convertida dos bitmaps de 13 pixels: https://www.winehq.org
+O programa que faz a conversão está em res/fonte.py.
+
+Sons: TimGM6mb, por Tim Brechbill (GPL versão 2: TimGM6mb.txt e GPL-2.txt).

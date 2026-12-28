@@ -1,0 +1,5 @@
+/build/
+/app/icones/
+*.class
+*.res
+*.pdb
