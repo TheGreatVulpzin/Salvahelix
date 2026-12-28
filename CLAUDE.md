@@ -5,7 +5,7 @@ Gerador de músicas aleatórias para Windows, em Java/Swing, com visual de Windo
 ## Situação
 
 - Versão 1.1 pronta. Esta pasta é o repositório git (branch `main`). `../Salvahelix-1.1.zip` é o programa montado para Windows.
-- Repositório privado no GitHub: `TheGreatVulpzin/Salvahelix`, licença GPL-3.
+- Repositório público no GitHub: `TheGreatVulpzin/Salvahelix`, licença GPL-3.
 - Próximo passo pedido: melhorar a interface e as funcionalidades (1.2).
 
 ## Compilar e abrir
@@ -29,7 +29,7 @@ O pacote final é: `Salvahelix.exe` + `app/` (jar, estilos, sons) + `java/` (JRE
 - Cada estilo tem limite de compassos (`minBars`/`maxBars` em `Engine.STYLES`). Fora dele, o SoundHelix entra em laço infinito; por isso há limite de 8 s.
 - Precisa de `--add-exports java.desktop/com.sun.media.sound=ALL-UNNAMED`.
 - Ao mudar as fontes em `res/`, usar `res/fonte.py` (pixels de 13 px da MS Sans Serif do Wine).
-- Os ícones de `app/icones` vão no repositório, por decisão do Vulpzin (28/12/2026). São cópias do pacote "cool old icons" (`12-Projetos/Maptori/retro-editor-icons/icon-pack`). São da Microsoft e a GPL não os cobre. O ícone do `.exe` no repositório ainda é a hélice própria.
+- Os ícones de `app/icones` vão no repositório, por decisão do Vulpzin (28/12/2026). São da Microsoft e a GPL não os cobre. O ícone do `.exe` no repositório ainda é a hélice própria.
 - O exemplo Popcorn do SoundHelix ficou de fora por causa da melodia protegida.
 
 ## Preferências do Vulpzin neste projeto
