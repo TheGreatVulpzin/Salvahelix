@@ -12,7 +12,7 @@ Gerador de músicas aleatórias para Windows, em Java/Swing, com visual de Windo
 
 `compilar.bat` e `abrir.bat` (JDK 17+). Testados no Windows 10 com o JDK 21 em 28/12/2026. O resultado vai para `build/app/`.
 
-O pacote final é: `Salvahelix.exe` + `app/` (jar, estilos, sons) + `java/` (JRE 25 para Windows, tirado do pacote jdk4py do PyPI) + `licencas/` + `LEIA-ME.txt`. O `.exe` sai de `launcher/` com Zig: `zig rc` no `.rc` e `zig cc -target x86_64-windows-gnu -O2 -s -Wl,--subsystem,windows`.
+O pacote final é: `Salvahelix.exe` + `app/` (jar, estilos, sons) + `java/` (JRE 25 para Windows, tirado do pacote jdk4py do PyPI) + `LICENSES/` + `LEIA-ME.txt`. O `.exe` sai de `launcher/` com Zig: `zig rc` no `.rc` e `zig cc -target x86_64-windows-gnu -O2 -s -Wl,--subsystem,windows`.
 
 ## Código (`src/salvahelix`)
 

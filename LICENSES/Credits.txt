@@ -1,0 +1,15 @@
+Salvahelix - made by Vulpzin and Feliperia. License: GPL version 3 (LICENSE).
+
+Based on SoundHelix 0.9, by Thomas Schürger (GPL version 3), modified in
+December 2026: https://www.soundhelix.com
+Main changes: pads follow the seed of the song, stuck notes at the end of the
+MIDI fixed, log4j and external commands removed.
+
+Font: MS Sans Serif from the Wine project, by Huw D M Davies and Dmitry
+Timoshkov (LGPL 2.1), converted from the 13-pixel bitmaps: https://www.winehq.org
+The program that converts it is in res/fonte.py.
+
+Icons (app/icones): Windows 98 icons, by Microsoft. The GPL license of this
+project does not cover these icons.
+
+Sounds: TimGM6mb, by Tim Brechbill (GPL version 2: TimGM6mb.txt and GPL-2.txt).

@@ -1,41 +1,75 @@
+[Leia o README em português aqui! / Read the README in Portuguese here!](README.pt-BR.md)
+
 # Salvahelix
 
-Gerador de músicas aleatórias para Windows, com visual de Windows 98. Digite um nome, escolha um estilo e ele compõe uma música: o mesmo nome, com os mesmos ajustes, sempre gera a mesma música. Funciona sem internet.
+![Version: 1.1](https://img.shields.io/badge/version-1.1-ff69b4)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+![Language: Java](https://img.shields.io/badge/language-Java-ED8B00)
+![Platform: Windows](https://img.shields.io/badge/platform-Windows-lightgrey)
 
-![Janela principal do Salvahelix](docs/janela.png)
+### Soundhelix but now for modern windows!
 
-Feito por **Vulpzin** e **Feliperia**, com base no [SoundHelix](https://www.soundhelix.com) 0.9, de Thomas Schürger.
+Heyy! Salvahelix is a modified version of [SoundHelix](https://www.soundhelix.com) that composes a whole song from a name. 
+Type anything, pick a style and that's it, the song is generated instantly!
+Currently it is pretty bare, but I expect to update more in the future with more features, so watch for new updates!!
 
-## O que faz
+![The Salvahelix window playing a song](docs/images/window-en.png)
 
-- Três estilos: Piano, Piano 2 e Percussão
-- Modo automático ou manual, com BPM, tom e duração
-- Liga e desliga cada instrumento, até com a música tocando
-- Salva em WAV e MIDI
-- Português e inglês
+## What's in It?
 
-## Compilar
+- **Three styles:** Piano, Piano 2 (the great sequel) and Percussion.
+- **Random name:** No ideas? Let it make one up.
+- **Instruments:** Turn each one on and off, even while the song is playing!
+- **Save:** Liked it? Export to WAV or MIDI, with only the instruments you left on.
+- **Two languages:** Portuguese and English.
 
-Precisa do JDK 17 ou mais novo.
+## Quick Start
 
-| Sistema | Compilar | Abrir |
-|---|---|---|
+1. Download the latest zip (`Salvahelix-<version>.zip`) from [Releases](https://github.com/TheGreatVulpzin/Salvahelix/releases).
+2. Extract the zip into a new folder.
+3. Open `Salvahelix.exe`.
+4. Type a name, or click **Random name**.
+5. Click **Play**. Did you like it? Click **Save**!
+
+You don't need to install Java, the zip already has it built-in!
+
+| Shortcut | What it does |
+| --- | --- |
+| `F5` | Generate |
+| `F6` | Random name |
+| `F7` | Play |
+| `F8` | Stop |
+| `Ctrl+S` | Save |
+| `F1` | About |
+
+## Development
+
+You need JDK 17 or newer.
+
+| System | Build | Open |
+| --- | --- | --- |
 | Windows | `compilar.bat` | `abrir.bat` |
 | Linux | `./compilar.sh` | `./abrir.sh` |
 
-O resultado vai para `build/app/Salvahelix.jar`.
+The result goes to `build/app/Salvahelix.jar`.
 
-Para criar o `Salvahelix.exe`, compile `launcher/salva.c` com o recurso `launcher/salva.rc` (usei o [Zig](https://ziglang.org)) e coloque ao lado dele as pastas `app` e `java`, esta com um Java para Windows.
+- `src/salvahelix`: the window, the texts, the generation and the export.
+- `src/com/soundhelix`: SoundHelix, with fixes.
+- `app`: the styles, the sounds and the icons. To change an icon, replace its `.png` in `app/icones`.
+- `res`: the pixel font and the script that makes it.
+- `launcher`: the code of `Salvahelix.exe`, built with [Zig](https://ziglang.org).
 
-## Pastas
+## Credits
 
-- `src/salvahelix`: janela, textos, geração e exportação
-- `src/com/soundhelix`: o SoundHelix, com correções
-- `app`: estilos em XML e banco de sons
-- `res`: fonte pixelada e o programa que a gera
+- **Vulpzin** and **Feliperia:** Salvahelix.
+- **Thomas Schürger:** [SoundHelix](https://www.soundhelix.com), which composes the songs.
+- **Tim Brechbill:** TimGM6mb, the sound bank.
+- **Huw D M Davies and Dmitry Timoshkov:** the font, from the [Wine](https://www.winehq.org) project.
 
-Para usar outros ícones, crie a pasta `app/icones` com `gerar.png`, `tocar.png`, `parar.png`, `salvar.png`, `opcoes.png` e `sobre.png`, em 16×16.
+## License
 
-## Licença
+Salvahelix is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE) for details. The font and the sound bank have their own licenses, listed in [LICENSES/Credits.txt](LICENSES/Credits.txt).
 
-[GPL versão 3](LICENSE). A fonte e o banco de sons têm licenças próprias: veja [licencas/Creditos.txt](licencas/Creditos.txt).
+## AI Disclaimer
+
+This repository was created with the help of Claude Code for the code. Howeverrr, I had to give the AI a lot of guidance to get what I wanted...
