@@ -6,7 +6,7 @@ Gerador de músicas aleatórias para Windows, em Java/Swing, com visual de Windo
 
 - Esta pasta é o repositório git (branch `main`).
 - Repositório público no GitHub: `TheGreatVulpzin/Salvahelix`, licença GPL-3.
-- Versão 1.2 publicada em 29/12/2026: pausar, volume geral, repetir, histórico e favoritos, salvar em MP3, nome sorteado ao abrir.
+- Versão 1.2 publicada em 28/12/2026: pausar, volume geral, repetir, histórico e favoritos, salvar em MP3, nome sorteado ao abrir.
 
 ## Compilar e abrir
 
