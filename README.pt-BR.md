@@ -2,7 +2,7 @@
 
 # Salvahelix
 
-![Versão: 1.2](https://img.shields.io/badge/vers%C3%A3o-1.2-ff69b4)
+![Versão: 1.3](https://img.shields.io/badge/vers%C3%A3o-1.3-ff69b4)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 ![Language: Java](https://img.shields.io/badge/language-Java-ED8B00)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-lightgrey)
@@ -21,8 +21,12 @@ Por enquanto ele é bem básico, mas eu pretendo atualizar mais no futuro com ma
 - **Sortear nome:** Sem ideia? Deixe ele inventar um.
 - **Instrumentos:** Ligue e desligue cada um, até com a música tocando!
 - **Reprodução:** Pause, mude o volume ou deixe a música repetindo.
+- **Mixer de volume:** Dê um volume para cada instrumento, igual no Windows antigo.
 - **Histórico e favoritos:** As últimas 20 músicas ficam guardadas, e as favoritas ficam pelo tempo que você quiser.
 - **Salvar:** Gostou? Exporte em WAV, MP3 ou MIDI, só com os instrumentos que você deixou ligados.
+- **Gerar em lote:** Faça várias músicas de uma vez, com nomes aleatórios ou com a sua lista.
+- **Exportar loop:** Salve um trecho da música que repete sem falha, ótimo para jogos! Cada instrumento pode ter o próprio arquivo.
+- **Bancos de sons:** Coloque os seus arquivos `.sf2` na pasta `soundfonts` e escolha um em **Opções**.
 - **Dois idiomas:** Português e inglês.
 
 ## Início Rápido
@@ -45,6 +49,9 @@ Você não precisa instalar o Java, o zip já vem com ele embutido!
 | `Ctrl+S` | Salvar |
 | `Ctrl+D` | Adicionar aos favoritos |
 | `Ctrl+H` | Histórico e favoritos |
+| `Ctrl+M` | Mixer de volume |
+| `Ctrl+G` | Gerar em lote |
+| `Ctrl+E` | Exportar loop |
 | `F1` | Sobre |
 
 ## Desenvolvimento

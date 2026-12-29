@@ -78,7 +78,7 @@ final class Engine {
         return s;
     }
 
-    private static int partOf(Style st, ShortMessage m) {
+    static int partOf(Style st, ShortMessage m) {
         int any = -1;
         for (int i = 0; i < st.parts.size(); i++) {
             Part p = st.parts.get(i);
@@ -89,28 +89,33 @@ final class Engine {
         return any;
     }
 
-    /** Copia so os instrumentos ligados. */
-    static Sequence filtered(Sequence s, boolean[] on) throws Exception {
+    /** Copia so os instrumentos ligados, com o volume do mixer. */
+    static Sequence filtered(Song song, Mix mix) throws Exception {
+        Sequence s = song.seq; Style st = STYLES.get(song.params.style);
         Sequence r = new Sequence(s.getDivisionType(), s.getResolution());
         Track[] ts = s.getTracks();
         for (int i = 0; i < ts.length; i++) {
-            if (i > 0 && !on[i - 1]) continue;
+            if (i > 0 && !mix.on()[i - 1]) continue;
             Track t = r.createTrack();
-            for (int k = 0; k < ts[i].size(); k++) t.add(ts[i].get(k));
+            if (i > 0 && mix.vol()[i - 1] != 100 && Mix.ownChannel(st, i - 1)) t.add(new MidiEvent(new ShortMessage(ShortMessage.CONTROL_CHANGE, st.parts.get(i - 1).channel, 7, mix.vol()[i - 1]), 0));
+            for (int k = 0; k < ts[i].size(); k++) {
+                MidiEvent e = ts[i].get(k); if (i == 0 || !(e.getMessage() instanceof ShortMessage m)) { t.add(e); continue; }
+                MidiMessage n = mix.apply(st, i - 1, m); if (n != null) t.add(n == m ? e : new MidiEvent(n, e.getTick()));
+            }
             t.get(t.size() - 1).setTick(ts[i].ticks());
         }
         return r;
     }
 
-    static void saveMidi(Song song, boolean[] on, File out) throws Exception {
+    static void saveMidi(Song song, Mix mix, File out) throws Exception {
         File tmp = tmp(out);
         try {
-            MidiSystem.write(filtered(song.seq, on), 1, tmp);
+            MidiSystem.write(filtered(song, mix), 1, tmp);
             Files.move(tmp.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING);
         } finally { tmp.delete(); }
     }
 
-    private static File tmp(File out) throws IOException {
+    static File tmp(File out) throws IOException {
         File d = out.getAbsoluteFile().getParentFile();
         d.mkdirs();
         return File.createTempFile("salva", ".tmp", d);
@@ -119,11 +124,56 @@ final class Engine {
     static final class Cancelled extends IOException {}
 
     static com.sun.media.sound.SoftSynthesizer synth() { return new com.sun.media.sound.SoftSynthesizer(); }
+    /** O sintetizador abre vazio: sem isto, ele carrega o banco do Windows a cada vez, so para o programa descartar. */
+    static final Map<String, Object> EMPTY = Map.of("load default soundbank", false);
 
-    static void loadBank(com.sun.media.sound.SoftSynthesizer syn) throws Exception {
-        Soundbank def = syn.getDefaultSoundbank();
-        if (def != null) syn.unloadAllInstruments(def);
-        syn.loadAllInstruments(MidiSystem.getSoundbank(new File(appDir(), "TimGM6mb.sf2")));
+    /** Banco de sons escolhido nas opcoes; null usa o que vem com o programa. */
+    static volatile File bank;
+    /** O arquivo escolhido, ou null se ele nao existe mais. */
+    static File bank(File b) { return b != null && b.isFile() ? b : null; }
+    static File bankFile() { File b = bank(bank); return b != null ? b : defaultBank(); }
+    private static File defaultBank() { return new File(appDir(), "TimGM6mb.sf2"); }
+
+    private record Bank(File file, long size, long time, Soundbank sounds) {
+        boolean same(File f) { return file.equals(f) && size == f.length() && time == f.lastModified(); }
+    }
+    /** Bancos abertos, repartidos entre os sintetizadores: cada amostra fica uma vez so na memoria. */
+    private static final List<Bank> OPEN = new ArrayList<>();
+
+    /** O Java le o arquivo byte por byte, direto do disco. O buffer evita a demora; um banco enorme fica no disco, para caber na memoria. */
+    private static Soundbank open(File f) throws Exception {
+        if (f.length() > 200L << 20) return MidiSystem.getSoundbank(f);
+        try (InputStream in = new BufferedInputStream(new FileInputStream(f), 1 << 16)) { return MidiSystem.getSoundbank(in); }
+    }
+
+    /**
+     * Carrega so os instrumentos que a musica usa (null: o piano). Primeiro os do banco padrao e, por cima, os do banco
+     * escolhido: o que falta nele, como a bateria em um banco so de piano, vem do padrao.
+     */
+    static synchronized void loadBank(com.sun.media.sound.SoftSynthesizer syn, Sequence seq) throws Exception {
+        File base = defaultBank(), own = bankFile(); List<File> l = own.equals(base) ? List.of(base) : List.of(base, own);
+        OPEN.removeIf(b -> l.stream().noneMatch(b::same)); boolean banks = false; boolean[][] used = new boolean[2][128]; used[0][0] = used[1][0] = true;
+        if (seq != null) for (Track t : seq.getTracks()) for (int i = 0; i < t.size(); i++) if (t.get(i).getMessage() instanceof ShortMessage m) {
+            if (m.getCommand() == ShortMessage.PROGRAM_CHANGE) used[m.getChannel() == 9 ? 1 : 0][m.getData1()] = true; else if (m.getCommand() == ShortMessage.CONTROL_CHANGE && (m.getData1() == 0 || m.getData1() == 32)) banks = true;
+        }
+        boolean any = banks; // as musicas de hoje so usam o banco 0
+        try {
+            for (File f : l) {
+                Bank b = OPEN.stream().filter(x -> x.same(f)).findFirst().orElse(null); if (b == null) OPEN.add(b = new Bank(f, f.length(), f.lastModified(), open(f)));
+                syn.loadInstruments(b.sounds, Arrays.stream(b.sounds.getInstruments()).map(Instrument::getPatch).filter(p -> (any || p.getBank() == 0) && used[drums(p) ? 1 : 0][p.getProgram()]).toArray(Patch[]::new));
+            }
+        } catch (OutOfMemoryError e) { OPEN.clear(); throw new IOException("banco grande demais: " + own, e); }
+    }
+    private static boolean drums(Patch p) { return p instanceof com.sun.media.sound.ModelPatch m && m.isPercussion(); }
+
+    /** O texto do erro, ou null se o banco serve. */
+    static String badBank(File f) {
+        try {
+            Soundbank b = open(f); boolean sf2 = b instanceof com.sun.media.sound.SF2Soundbank;
+            if (!sf2 && !(b instanceof com.sun.media.sound.DLSSoundbank)) return "mBank";
+            if (sf2 && b.getVersion().startsWith("3.")) return "mBank3"; // o .sf3 guarda as amostras em Ogg, que o Java nao le
+            return Arrays.stream(b.getInstruments()).map(Instrument::getPatch).anyMatch(p -> drums(p) ? p.getProgram() == 0 : p.getBank() == 0) ? null : "mBankNo";
+        } catch (Exception | OutOfMemoryError e) { e.printStackTrace(); return "mBank"; }
     }
 
     /** Volume geral da reproducao, de 0 a 100. Nao muda os arquivos salvos. */
@@ -135,13 +185,13 @@ final class Engine {
 
     private interface Writer { void write(AudioInputStream in, File out) throws Exception; }
 
-    static void saveWav(Song song, boolean[] on, File out, DoubleConsumer progress, java.util.function.BooleanSupplier cancel) throws Exception {
-        render(song, on, out, progress, cancel, (in, f) -> AudioSystem.write(in, AudioFileFormat.Type.WAVE, f));
+    static void saveWav(Song song, Mix mix, File out, DoubleConsumer progress, java.util.function.BooleanSupplier cancel) throws Exception {
+        render(song, mix, out, progress, cancel, (in, f) -> AudioSystem.write(in, AudioFileFormat.Type.WAVE, f));
     }
 
     /** MP3 estereo de 192 kbps, com o jump3r (LAME em Java). */
-    static void saveMp3(Song song, boolean[] on, File out, DoubleConsumer progress, java.util.function.BooleanSupplier cancel) throws Exception {
-        render(song, on, out, progress, cancel, (in, f) -> {
+    static void saveMp3(Song song, Mix mix, File out, DoubleConsumer progress, java.util.function.BooleanSupplier cancel) throws Exception {
+        render(song, mix, out, progress, cancel, (in, f) -> {
             var enc = new de.sciss.jump3r.lowlevel.LameEncoder(in.getFormat(), 192, de.sciss.jump3r.lowlevel.LameEncoder.CHANNEL_MODE_JOINT_STEREO, 5, false);
             byte[] mp3 = new byte[enc.getPCMBufferSize() + 7200];
             // um nucleo gera o proximo pedaco enquanto o outro converte o atual
@@ -156,17 +206,22 @@ final class Engine {
         });
     }
 
-    private static void render(Song song, boolean[] on, File out, DoubleConsumer progress, java.util.function.BooleanSupplier cancel, Writer writer) throws Exception {
-        Sequence s = filtered(song.seq, on);
+    /** Todas as trilhas juntas. No mesmo instante, primeiro solta notas, depois toca. */
+    static List<MidiEvent> ordered(Sequence s) {
         List<MidiEvent> ev = new ArrayList<>();
         for (Track t : s.getTracks()) for (int i = 0; i < t.size(); i++) ev.add(t.get(i));
-        // no mesmo instante: primeiro solta notas, depois toca
         ev.sort(Comparator.comparingLong(MidiEvent::getTick).thenComparingInt(e -> e.getMessage().getStatus() >> 4 == 9 ? 1 : 0));
+        return ev;
+    }
+
+    private static void render(Song song, Mix mix, File out, DoubleConsumer progress, java.util.function.BooleanSupplier cancel, Writer writer) throws Exception {
+        Sequence s = filtered(song, mix);
+        List<MidiEvent> ev = ordered(s);
         AudioFormat fmt = new AudioFormat(44100, 16, 2, true, false);
         File tmp = tmp(out);
         try (var syn = synth()) {
-            AudioInputStream in = syn.openStream(fmt, null);
-            loadBank(syn);
+            AudioInputStream in = syn.openStream(fmt, EMPTY);
+            loadBank(syn, song.seq);
             Receiver r = syn.getReceiver();
             double us = 0, per = 60e6 / song.bpm / s.getResolution();
             for (MidiEvent e : ev) {

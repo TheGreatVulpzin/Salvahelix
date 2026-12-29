@@ -40,11 +40,24 @@ final class Lang {
         t("mGen", "Não foi possível gerar a música.\nTente outro nome ou outra duração.", "The song could not be generated.\nTry another name or length.");
         t("mSound", "Não foi possível abrir a saída de som.\nVocê ainda pode salvar a música.", "The sound output could not be opened.\nYou can still save the song.");
         t("mFileName", "Digite um nome de arquivo válido.", "Type a valid file name.");
-        t("aboutTitle", "Sobre o Salvahelix", "About Salvahelix"); t("version", "Versão 1.2", "Version 1.2"); t("madeBy", "Feito por Vulpzin e Feliperia.", "Made by Vulpzin and Feliperia.");
+        t("aboutTitle", "Sobre o Salvahelix", "About Salvahelix"); t("version", "Versão 1.3", "Version 1.3"); t("madeBy", "Feito por Vulpzin e Feliperia.", "Made by Vulpzin and Feliperia.");
         t("based", "Baseado no SoundHelix 0.9,\nde Thomas Schürger.", "Based on SoundHelix 0.9,\nby Thomas Schürger."); t("license", "Software livre, licença GPL versão 3.", "Free software, GPL version 3 license.");
         t("setTitle", "Opções", "Options"); t("language", "Idioma:", "Language:"); t("notes", "Escrita do tom:", "Key names:"); t("defKey", "Tom padrão:", "Default key:"); t("unit", "Duração em:", "Length in:");
         t("size", "Tamanho:", "Size:"); t("sizeAuto", "Automático", "Automatic"); t("icon", "Ícone:", "Icon:"); t("change", "&Trocar...", "C&hange...");
         t("iconTitle", "Trocar ícone", "Change icon"); t("iconFile", "Arquivo:", "File:"); t("iconPick", "Escolha um ícone:", "Choose an icon:"); t("iconNone", "Nenhum ícone encontrado.", "No icons found.");
+        t("bank", "Banco de sons:", "Sound bank:"); t("bankDef", "Padrão", "Default"); t("bankTitle", "Abrir banco de sons", "Open sound bank"); t("bankType", "Bancos de sons (*.sf2;*.dls)", "Sound banks (*.sf2;*.dls)"); t("allFiles", "Todos os arquivos (*.*)", "All files (*.*)"); t("mBank", "Este arquivo não é um banco de sons válido.", "This file is not a valid sound bank."); t("mBank3", "O Salvahelix não abre bancos .sf3.\nEscolha um arquivo .sf2.", "Salvahelix cannot open .sf3 banks.\nChoose an .sf2 file."); t("mBankNo", "Este banco não tem os instrumentos que o Salvahelix usa.", "This bank does not have the instruments that Salvahelix uses.");
+        t("mixer", "&Mixer de volume...", "&Volume mixer..."); t("mixTitle", "Mixer de volume", "Volume Mixer"); t("mixAll", "Volume geral", "Master volume"); t("mute", "Mudo", "Mute"); t("muteAll", "Mudo", "Mute");
+        t("mixMenu", "&Opções", "&Options"); t("mixReset", "&Restaurar volumes", "&Reset volumes"); t("mixClose", "&Fechar", "&Close");
+        t("batch", "&Gerar em lote...", "&Batch Gen..."); t("batTitle", "Gerar em lote", "Batch Gen"); t("batNames", "Nomes", "Names"); t("batDraw", "Aleatórios:", "Random:"); t("batHow", "Quantidade", "How many");
+        t("batList", "Lista:", "List:"); t("batHint", "Noite em Curitiba\nCapivara radical\nO último trem", "Midnight Train\nElectric Cat\nThe Last Summer"); t("batGo", "&Gerar", "&Generate");
+        t("batStep", "{0} de {1}: {2}", "{0} of {1}: {2}"); t("batOne", "1 música salva", "1 song saved"); t("batDone", "{0} músicas salvas", "{0} songs saved"); t("batBad", "Não foi possível gerar: {0}", "Could not be generated: {0}");
+        t("mList", "Digite pelo menos um nome na lista.", "Type at least one name in the list."); t("mCount", "A quantidade deve ficar entre 1 e 999.", "The number must be between 1 and 999."); t("mFolder", "Escolha uma pasta.", "Choose a folder.");
+        t("game", "&Exportar loop...", "&Export Loop..."); t("gameTitle", "Exportar loop", "Export Loop"); t("gameWhat", "Arquivos", "Files"); t("gameFull", "Música completa", "Full song"); t("gameEach", "Um arquivo por instrumento", "One file per instrument");
+        t("gameLoop", "Loop", "Loop"); t("gameSong", "Música inteira", "Whole song"); t("gameFrom", "Do compasso:", "From bar:"); t("gameHear", "&Ouvir", "&Listen"); t("gameHush", "&Parar", "S&top");
+        t("gameTime", "Tempo: {0}", "Time: {0}"); t("gameBad", "O início deve ficar entre 1 e {0}.", "The start must be between 1 and {0}."); t("gameCount", "Arquivos: {0}", "Files: {0}"); t("gameSize", "Tamanho: {0}", "Size: {0}");
+        t("gameGo", "&Exportar", "&Export"); t("mWhat", "Escolha pelo menos um tipo de arquivo.", "Choose at least one kind of file."); t("gameFile", "musica-completa", "full-song"); t("gameNote", "leia-me.txt", "readme.txt"); t("gameNoteOn", "Arquivo leia-me", "Readme file"); t("gameStep", "Exportando...", "Exporting..."); t("gameDone", "\"{0}\" exportada", "\"{0}\" exported");
+        t("gameBy", "Feito com o Salvahelix", "Made with Salvahelix");
+        t("dirTitle", "Procurar pasta", "Browse for folder"); t("dirPick", "Escolha a pasta:", "Choose the folder:"); t("dirWin", "Selecione a pasta de destino.", "Select the destination folder."); t("showDir", "Abrir pasta quando salvar", "Open folder after saving");
         t("min", "Minimizar", "Minimize"); t("close", "Fechar", "Close");
     }
 }

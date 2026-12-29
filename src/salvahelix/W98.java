@@ -94,7 +94,7 @@ final class W98 {
             int w = getWidth() / S, h = getHeight() / S; boolean dn = getModel().isArmed() && getModel().isPressed(); int o = dn ? 1 : 0;
             rect(g, FACE, 0, 0, w, h);
             if (dn) edge(g, SHADOW, Color.WHITE, 0, 0, w, h); else if (getModel().isRollover() && isEnabled()) edge(g, Color.WHITE, SHADOW, 0, 0, w, h);
-            Icons16.paint(g, icon, (w - 16) / 2 + o, 4 + o, isEnabled());
+            Icons16.paint(g, icon, (w - 16) / 2 + o, (raw.isEmpty() ? (h - 16) / 2 : 4) + o, isEnabled()); if (raw.isEmpty()) return;
             label(g, raw, (w - width(raw, false)) / 2 + o, 33 + o, isEnabled());
         }
     }
@@ -199,22 +199,33 @@ final class W98 {
     }
 
     static class Slider extends JSlider {
-        Slider(int max, int v) { super(0, max, v); setOpaque(false); setUI(new UI(this)); }
+        Slider(int max, int v) { this(max, v, false); }
+        /** De pe, com marcas dos dois lados, como no Controle de volume. */
+        Slider(int max, int v, boolean vertical) { super(vertical ? VERTICAL : HORIZONTAL, 0, max, v); setOpaque(false); setUI(new UI(this)); }
         @Override public void updateUI() { setUI(new UI(this)); }
         static class UI extends BasicSliderUI {
             UI(JSlider s) { super(s); }
             @Override protected void installDefaults(JSlider s) { super.installDefaults(s); focusInsets = new Insets(0, 0, 0, 0); }
-            @Override protected Dimension getThumbSize() { return new Dimension(11 * S, 21 * S); }
+            private boolean up() { return slider.getOrientation() == VERTICAL; }
+            @Override protected Dimension getThumbSize() { return up() ? new Dimension(22 * S, 11 * S) : new Dimension(11 * S, 21 * S); }
             @Override public void paintFocus(Graphics g) {}
-            @Override public void paintTrack(Graphics g) { int y = slider.getHeight() / S / 2 - 1; edge(g, SHADOW, Color.WHITE, 0, y - 1, slider.getWidth() / S, 4); rect(g, Color.BLACK, 1, y, slider.getWidth() / S - 2, 1); }
+            @Override public void paintTrack(Graphics g) {
+                if (up()) {
+                    int w = slider.getWidth() / S, h = slider.getHeight() / S, x = w / 2 - 2; edge(g, SHADOW, Color.WHITE, x, 0, 4, h); rect(g, Color.BLACK, x + 1, 1, 1, h - 2);
+                    for (int i = 0; i <= 6; i++) { int y = 5 + Math.round(i * (h - 11) / 6f), n = i % 6 == 0 ? 5 : 4; rect(g, Color.BLACK, w / 2 - 13 - n, y, n, 1); rect(g, Color.BLACK, w / 2 + 13, y, n, 1); }
+                    return;
+                }
+                int y = slider.getHeight() / S / 2 - 1; edge(g, SHADOW, Color.WHITE, 0, y - 1, slider.getWidth() / S, 4); rect(g, Color.BLACK, 1, y, slider.getWidth() / S - 2, 1);
+            }
             @Override public void paintThumb(Graphics g) {
                 Graphics q = g.create(); q.translate(thumbRect.x, thumbRect.y);
+                if (up()) { rect(q, FACE, 0, 0, 22, 11); raised(q, 0, 0, 22, 11); if (slider.isFocusOwner()) focus(q, 3, 3, 16, 5); q.dispose(); return; }
                 rect(q, FACE, 0, 0, 11, 16); for (int i = 0; i < 5; i++) rect(q, FACE, i + 1, 16 + i, 9 - 2 * i, 1);
                 rect(q, Color.WHITE, 0, 0, 10, 1); rect(q, Color.WHITE, 0, 0, 1, 16); rect(q, DARK, 10, 0, 1, 16); rect(q, SHADOW, 9, 1, 1, 15);
                 for (int i = 0; i < 5; i++) { rect(q, Color.WHITE, i, 16 + i, 1, 1); rect(q, DARK, 10 - i, 16 + i, 1, 1); rect(q, SHADOW, 9 - i, 16 + i, 1, 1); }
                 rect(q, DARK, 5, 20, 1, 1); q.dispose();
             }
-            @Override protected void scrollDueToClickInTrack(int dir) { Point p = slider.getMousePosition(); if (p != null) slider.setValue(valueForXPosition(p.x)); }
+            @Override protected void scrollDueToClickInTrack(int dir) { Point p = slider.getMousePosition(); if (p != null) slider.setValue(up() ? valueForYPosition(p.y) : valueForXPosition(p.x)); }
         }
     }
 

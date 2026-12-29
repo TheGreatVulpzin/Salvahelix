@@ -7,6 +7,7 @@ Gerador de músicas aleatórias para Windows, em Java/Swing, com visual de Windo
 - Esta pasta é o repositório git (branch `main`).
 - Repositório público no GitHub: `TheGreatVulpzin/Salvahelix`, licença GPL-3.
 - Versão 1.2 publicada em 28/12/2026: pausar, volume geral, repetir, histórico e favoritos, salvar em MP3, nome sorteado ao abrir.
+- Versão 1.3 no branch `1.3`, sem publicar: volume por instrumento, gerar em lote, outro banco de sons, exportar loop (para jogos).
 
 ## Compilar e abrir
 
@@ -26,8 +27,13 @@ Mesmo estilo do OpenSubRosa24. Uma tag anotada `vX.Y.Z` dispara `.github/workflo
 - `App`: janela e fluxo. Posições fixas em pixels da época, multiplicadas por `W98.S`.
 - `W98`: controles desenhados à mão (botões, listas, menus, janelas). Não usar o visual do sistema: o modo Clássico não existe desde o Windows 8.
 - `Engine`: gera com o SoundHelix, separa uma trilha MIDI por instrumento, exporta MIDI/WAV/MP3, sorteia nomes.
+- `Mix`: instrumentos ligados e volume de cada um. `Mix.Live` fica entre o sequenciador e o sintetizador. Os volumes também valem nos arquivos salvos.
+- `Loop`: exportação para jogos. O eco do fim entra no começo, o WAV leva o bloco `smpl` e a soma dos instrumentos é igual à música.
+- `Tools`: janelas do menu Ferramentas e a janela "Procurar pasta".
 - `History`: últimas 20 músicas e favoritas, no `config.properties`. Guarda só o nome e os ajustes, sem os instrumentos marcados (decisão do Vulpzin).
 - `Lang`: todos os textos, em português e inglês. `&` marca a letra sublinhada.
+- `Win`: janelas de arquivo e de pasta do próprio Windows, com `java.lang.foreign` por reflexão (o código ainda compila no Java 17). Sem elas, `Win.OK` é false e vale a janela do Java.
+- `Banks`: lista de bancos de sons. Junta a pasta `soundfonts`, ao lado de `app/`, e os atalhos de `%APPDATA%/Salvahelix/soundfonts.txt`.
 - `Icons16`: ícones próprios da barra. `WinIcons`: lê `app/icones` e ícones do Windows do usuário.
 - `src/org/apache/log4j`: substituto mínimo do log4j 1.2, de propósito.
 
@@ -36,9 +42,13 @@ Mesmo estilo do OpenSubRosa24. Uma tag anotada `vX.Y.Z` dispara `.github/workflo
 - O mesmo nome com os mesmos ajustes tem de gerar sempre a mesma música. Nada de `new Random()` sem semente na geração.
 - Cada estilo tem limite de compassos (`minBars`/`maxBars` em `Engine.STYLES`). Fora dele, o SoundHelix entra em laço infinito; por isso há limite de 8 s.
 - Precisa de `--add-exports java.desktop/com.sun.media.sound=ALL-UNNAMED`.
+- Banco de sons: `Engine.loadBank` carrega só os instrumentos da música, primeiro do banco padrão e depois do escolhido. O sintetizador abre com `Engine.EMPTY`, sem o banco do Windows. O `.sf3` não funciona.
 - Ao mudar as fontes em `res/`, usar `res/fonte.py` (pixels de 13 px da MS Sans Serif do Wine).
 - Os ícones de `app/icones` vão no repositório, por decisão do Vulpzin (28/12/2026). São da Microsoft e a GPL não os cobre. O ícone do `.exe` é o teclado com notas, o mesmo do pacote da 1.1.
 - O MP3 usa o jump3r 1.0.5 (LAME em Java, LGPL 2.1), em `app/lib`. Ele é lento: 4min53s de música levaram 73 s em um i3-5005U. O volume geral não muda os arquivos salvos.
+- Na Percussão, todos os instrumentos dividem o canal 10. Ali o volume muda a força das notas, e não o canal.
+- O sintetizador atrasa mensagens que caem no mesmo microssegundo. O `Loop` dá um instante próprio a cada mensagem. Sem isso, os instrumentos separados não somam igual à música.
+- O MP3 não serve para loop: o formato põe silêncio no começo e no fim.
 - O exemplo Popcorn do SoundHelix ficou de fora por causa da melodia protegida.
 
 ## Preferências do Vulpzin neste projeto
