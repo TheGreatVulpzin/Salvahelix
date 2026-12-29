@@ -9,6 +9,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.*;
 import java.util.function.DoubleConsumer;
 import javax.sound.midi.*;
 import javax.sound.sampled.*;
@@ -125,7 +126,37 @@ final class Engine {
         syn.loadAllInstruments(MidiSystem.getSoundbank(new File(appDir(), "TimGM6mb.sf2")));
     }
 
+    /** Volume geral da reproducao, de 0 a 100. Nao muda os arquivos salvos. */
+    static void volume(com.sun.media.sound.SoftSynthesizer syn, int percent) throws Exception {
+        int v = Math.round(16383 * percent / 100f); // o sintetizador ja aplica a curva
+        byte[] m = {(byte) 0xF0, 0x7F, 0x7F, 0x04, 0x01, (byte) (v & 127), (byte) (v >> 7), (byte) 0xF7};
+        try (Receiver r = syn.getReceiver()) { r.send(new SysexMessage(m, m.length), -1); }
+    }
+
+    private interface Writer { void write(AudioInputStream in, File out) throws Exception; }
+
     static void saveWav(Song song, boolean[] on, File out, DoubleConsumer progress, java.util.function.BooleanSupplier cancel) throws Exception {
+        render(song, on, out, progress, cancel, (in, f) -> AudioSystem.write(in, AudioFileFormat.Type.WAVE, f));
+    }
+
+    /** MP3 estereo de 192 kbps, com o jump3r (LAME em Java). */
+    static void saveMp3(Song song, boolean[] on, File out, DoubleConsumer progress, java.util.function.BooleanSupplier cancel) throws Exception {
+        render(song, on, out, progress, cancel, (in, f) -> {
+            var enc = new de.sciss.jump3r.lowlevel.LameEncoder(in.getFormat(), 192, de.sciss.jump3r.lowlevel.LameEncoder.CHANNEL_MODE_JOINT_STEREO, 5, false);
+            byte[] mp3 = new byte[enc.getPCMBufferSize() + 7200];
+            // um nucleo gera o proximo pedaco enquanto o outro converte o atual
+            ExecutorService ex = Executors.newSingleThreadExecutor();
+            Callable<byte[]> read = () -> in.readNBytes(enc.getPCMBufferSize());
+            try (OutputStream o = new BufferedOutputStream(new FileOutputStream(f))) {
+                Future<byte[]> next = ex.submit(read);
+                for (byte[] pcm; (pcm = next.get()).length > 0; ) { next = ex.submit(read); o.write(mp3, 0, enc.encodeBuffer(pcm, 0, pcm.length, mp3)); }
+                o.write(mp3, 0, enc.encodeFinish(mp3));
+            } catch (ExecutionException e) { throw e.getCause() instanceof Exception x ? x : e;
+            } finally { ex.shutdown(); ex.awaitTermination(10, TimeUnit.SECONDS); enc.close(); }
+        });
+    }
+
+    private static void render(Song song, boolean[] on, File out, DoubleConsumer progress, java.util.function.BooleanSupplier cancel, Writer writer) throws Exception {
         Sequence s = filtered(song.seq, on);
         List<MidiEvent> ev = new ArrayList<>();
         for (Track t : s.getTracks()) for (int i = 0; i < t.size(); i++) ev.add(t.get(i));
@@ -152,7 +183,7 @@ final class Engine {
                     return k;
                 }
             };
-            AudioSystem.write(new AudioInputStream(watch, fmt, frames), AudioFileFormat.Type.WAVE, tmp);
+            writer.write(new AudioInputStream(watch, fmt, frames), tmp);
             Files.move(tmp.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING);
         } finally { tmp.delete(); }
     }

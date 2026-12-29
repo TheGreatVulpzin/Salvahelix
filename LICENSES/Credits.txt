@@ -12,4 +12,8 @@ The program that converts it is in res/fonte.py.
 Icons (app/icones): Windows 98 icons, by Microsoft. The GPL license of this
 project does not cover these icons.
 
+MP3: jump3r 1.0.5, a Java port of LAME, by the LAME project, Ken Handel, Vadym
+Vikulin and Hanns Holger Rutz (LGPL 2.1): https://git.iem.at/sciss/jump3r
+It is a separate file, app/lib/jump3r-1.0.5.jar, that you can replace.
+
 Sounds: TimGM6mb, by Tim Brechbill (GPL version 2: TimGM6mb.txt and GPL-2.txt).

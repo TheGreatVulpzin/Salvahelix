@@ -33,7 +33,10 @@ final class App {
     Slider pos;
     Status st, stBpm;
     Btn bGen, bPlay, bStop, bSave;
-    boolean busy, moving, filling;
+    Item mPlay, mRepeat;
+    JMenu mHistory;
+    static final int W = 352, H = 402;
+    boolean busy, paused, filling;
     Engine.Song song;
     final Map<Integer, boolean[]> on = new HashMap<>();
     Sequencer seq;
@@ -68,19 +71,21 @@ final class App {
         String l = cfg("idioma", ""); Lang.pt = l.isEmpty() ? !Locale.getDefault().getLanguage().equals("en") : l.equals("pt");
         int size = num("tamanho", 0); Rectangle scr = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
         S = size > 0 ? Math.min(size, 4) : Math.max(1, Math.min(4, scr.height / 480));
-        while (S > 1 && 402 * S > scr.height) S--;
-        String oldName = name == null ? "Vulpzin" : name.getText(), oldBpm = bpm == null ? "137" : bpm.getText();
+        while (S > 1 && H * S > scr.height) S--;
+        String oldName = name == null ? Engine.randomName(Lang.pt) : name.getText(), oldBpm = bpm == null ? "137" : bpm.getText();
         int oldStyle = style == null ? 0 : style.getSelectedIndex(), oldKey = key == null ? num("tom", 8) : key.getSelectedIndex(); boolean oldMan = manual != null && manual.isSelected();
         double oldLen = len == null ? 0 : barsOr(0);
         JFrame old = f;
         f = new JFrame("Salvahelix"); f.setUndecorated(true); f.setResizable(false); f.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE); f.setIconImages(List.of(small(), icon()));
         f.addWindowListener(new WindowAdapter() { @Override public void windowClosing(WindowEvent e) { quit(); } });
-        JPanel p = frame(f, "Salvahelix", small(), 352, 402, () -> f.setExtendedState(Frame.ICONIFIED), this::quit);
+        JPanel p = frame(f, "Salvahelix", small(), W, H, () -> f.setExtendedState(Frame.ICONIFIED), this::quit);
         f.setContentPane(p);
 
         JMenuBar mb = new JMenuBar(); mb.setBorder(null); mb.setOpaque(false); mb.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
         mb.add(menu(get("file"), item(get("save"), "Ctrl+S", this::save), null, item(get("exit"), "Alt+F4", this::quit)));
-        mb.add(menu(get("music"), item(get("generate"), "F5", () -> generate(null)), item(get("random"), "F6", this::random), null, item(get("play"), "F7", this::play), item(get("stop"), "F8", this::stop)));
+        mb.add(menu(get("music"), item(get("generate"), "F5", () -> generate(null)), item(get("random"), "F6", this::random), null, mPlay = item(get("play"), "F7", this::play), item(get("stop"), "F8", this::stop), null, mRepeat = item(get("repeat"), "F9", this::repeat).check(repeating())));
+        mb.add(mHistory = menu(get("history")));
+        mHistory.addMenuListener(new MenuListener() { public void menuSelected(MenuEvent e) { fillHistory(); } public void menuDeselected(MenuEvent e) {} public void menuCanceled(MenuEvent e) {} });
         mb.add(menu(get("tools"), item(get("settings"), "", this::settings)));
         mb.add(menu(get("help"), item(get("about"), "F1", this::about)));
         put(p, mb, 4, 22, 344, 18);
@@ -100,8 +105,12 @@ final class App {
         gParts = put(p, new Group(get("gParts")), 208, 172, 134, 148);
 
         Group r = put(p, new Group(get("gPlay")), 10, 324, 332, 48);
-        now = put(r, new Lbl("0:00"), 11, 17, 26, 21); pos = put(r, new Slider(), 40, 16, 252, 24); total = put(r, new Lbl("0:00"), 295, 17, 26, 21); total.setHorizontalAlignment(SwingConstants.RIGHT);
+        now = put(r, new Lbl("0:00"), 11, 17, 26, 21); pos = put(r, new Slider(1000, 0), 38, 16, 158, 24); total = put(r, new Lbl("0:00"), 199, 17, 26, 21); total.setHorizontalAlignment(SwingConstants.RIGHT);
         pos.getAccessibleContext().setAccessibleName(get("position"));
+        Slider vol = new Slider(100, Math.max(0, Math.min(100, num("volume", 100)))); vol.getAccessibleContext().setAccessibleName("Volume");
+        put(r, new JComponent() { @Override protected void paintComponent(Graphics g) { W98.rect(g, SHADOW, 0, 0, 1, 26); W98.rect(g, Color.WHITE, 1, 0, 1, 26); Icons16.paint(g, Icons16.VOLUME, 9, 5, true); } }, 234, 14, 25, 26);
+        put(r, vol, 262, 16, 60, 24); javax.swing.Timer back = new javax.swing.Timer(1500, e -> { if (!busy) status(seq != null && seq.isRunning() ? get("playing", esc(song.params().name())) : paused ? get("paused") : null); }); back.setRepeats(false);
+        vol.addChangeListener(e -> { if (!busy) st.set(get("volume", "" + vol.getValue())); back.restart(); CFG.setProperty("volume", "" + vol.getValue()); volume(); if (!vol.getValueIsAdjusting()) store(); });
 
         put(p, new JComponent() { @Override protected void paintComponent(Graphics g) { W98.rect(g, SHADOW, 0, 0, 344, 1); W98.rect(g, Color.WHITE, 0, 1, 344, 1); W98.rect(g, SHADOW, 173, 6, 1, 33); W98.rect(g, Color.WHITE, 174, 6, 1, 33); W98.rect(g, SHADOW, 0, 43, 344, 1); W98.rect(g, Color.WHITE, 0, 44, 344, 1); } }, 4, 41, 344, 45);
         Object[][] tb = {{"generate", Icons16.NEW}, {"play", Icons16.PLAY}, {"stop", Icons16.STOP}, {"saveBtn", Icons16.SAVE}, {"optBtn", Icons16.OPTIONS}, {"helpBtn", Icons16.HELP}};
@@ -111,13 +120,13 @@ final class App {
         bGen = bs[0]; bPlay = bs[1]; bStop = bs[2]; bSave = bs[3];
         f.getRootPane().setDefaultButton(bGen);
 
-        st = put(p, new Status(), 4, 379, 286, 19); stBpm = put(p, new Status(), 291, 379, 57, 19);
+        st = put(p, new Status(), 4, H - 23, 286, 19); stBpm = put(p, new Status(), 291, H - 23, 57, 19);
 
         style.setSelectedIndex(oldStyle); key.setSelectedIndex(oldKey); (oldMan ? manual : auto).setSelected(true);
         setLen(oldLen > 0 ? (int) oldLen : 128);
         style.addActionListener(e -> { buildParts(); sync(); }); auto.addActionListener(e -> sync()); manual.addActionListener(e -> sync());
         pos.addChangeListener(e -> { if (filling || song == null) return; now.setText(time(pos.getValue() / 1000.0 * song.seconds())); now.repaint(); if (!pos.getValueIsAdjusting() && seq != null && seq.isOpen()) seq.setMicrosecondPosition((long) (pos.getValue() / 1000.0 * song.seconds() * 1e6)); });
-        key(p, "F5", () -> generate(null)); key(p, "F6", this::random); key(p, "F7", this::play); key(p, "F8", this::stop); key(p, "F1", this::about); key(p, "ctrl S", this::save); key(p, "alt F4", this::quit);
+        key(p, "F5", () -> generate(null)); key(p, "F6", this::random); key(p, "F7", this::play); key(p, "F8", this::stop); key(p, "F9", this::repeat); key(p, "ctrl D", this::favorite); key(p, "ctrl H", this::history); key(p, "F1", this::about); key(p, "ctrl S", this::save); key(p, "alt F4", this::quit);
         buildParts(); sync(); if (song != null) showSong(); status(null);
         f.pack(); if (where == null) f.setLocationRelativeTo(null); else f.setLocation(where);
         f.setVisible(true); if (old != null) old.dispose();
@@ -178,7 +187,7 @@ final class App {
             SwingUtilities.invokeLater(() -> {
                 busy(false);
                 if (r == null) { status(null); message(f, ERROR, get("mGen"), false); return; }
-                song = r; showSong(); status(get("done")); if (then != null) then.run();
+                song = r; History.add(r.params()); showSong(); status(get("done")); if (then != null) then.run();
             });
         });
     }
@@ -187,7 +196,7 @@ final class App {
         if (auto.isSelected() && song.params().style() == style.getSelectedIndex()) { bpm.setText("" + song.bpm()); key.setSelectedIndex(song.key()); setLen(song.bars()); }
         f.repaint();
     }
-    void titled(String n) { String t = get("docTitle", n); f.setTitle(t); for (Component c : f.getContentPane().getComponents()) if (c instanceof Title x) { x.title = t; x.repaint(); } }
+    void titled(String n) { String t = get("docTitle", n), shown = esc(t); f.setTitle(t); for (Component c : f.getContentPane().getComponents()) if (c instanceof Title x) { x.title = shown; x.repaint(); } }
     void status(String s) { st.set(s == null ? get("ready") : s); }
 
     /** Garante que a musica na memoria corresponde ao que esta na tela. */
@@ -198,74 +207,145 @@ final class App {
     }
 
     void play() {
-        if (busy || seq != null && seq.isRunning()) return;
+        if (busy) return;
+        if (seq != null && seq.isRunning()) { pause(); return; }
         withSong(() -> {
-            int at = pos.getValue();
+            int at = pos.getValue(); boolean resume = paused;
             busy(true);
             Engine.Song s = song;
             work.submit(() -> {
                 boolean ok = true;
-                try { openSound(s, at); } catch (Exception | LinkageError e) { e.printStackTrace(); ok = false; closeSound(); }
+                try { openSound(s, at, resume); } catch (Exception | LinkageError e) { e.printStackTrace(); ok = false; closeSound(); }
                 boolean k = ok;
-                SwingUtilities.invokeLater(() -> { busy(false); if (k) { mute(); status(get("playing", s.params().name())); tick.start(); } else { status(null); message(f, ERROR, get("mSound"), false); } });
+                SwingUtilities.invokeLater(() -> { busy(false); if (k) { mute(); playing(true); tick.start(); } else { status(null); message(f, ERROR, get("mSound"), false); } });
             });
         });
     }
-    void openSound(Engine.Song s, int at) throws Exception {
+    /** Troca o botao Tocar por Pausar, e o texto do menu tambem. */
+    void playing(boolean on) {
+        paused = false; ((Tool) bPlay).set(plain(get(on ? "pause" : "play")), on ? Icons16.PAUSE : Icons16.PLAY); mPlay.set(get(on ? "pause" : "play"));
+        if (on) status(get("playing", esc(song.params().name())));
+    }
+    void pause() { tick.stop(); seq.stop(); quiet(); playing(false); paused = true; status(get("paused")); }
+    void quiet() { if (syn != null && syn.isOpen()) for (var c : syn.getChannels()) if (c != null) c.allNotesOff(); }
+    void volume() { if (syn != null && syn.isOpen()) try { Engine.volume(syn, num("volume", 100)); } catch (Exception e) { e.printStackTrace(); } }
+    boolean repeating() { return cfg("repetir", "nao").equals("sim"); }
+    void repeat() { CFG.setProperty("repetir", repeating() ? "nao" : "sim"); store(); mRepeat.check(repeating()); loop(); }
+    /** O proprio sequenciador volta ao inicio, sem intervalo. */
+    void loop() {
+        if (seq == null || song == null || seq.getSequence() != song.seq()) return;
+        long end = Math.round(song.seconds() * song.bpm() / 60 * song.seq().getResolution());
+        seq.setLoopStartPoint(0); seq.setLoopEndPoint(Math.min(end, seq.getTickLength())); seq.setLoopCount(repeating() ? Sequencer.LOOP_CONTINUOUSLY : 0);
+    }
+    void openSound(Engine.Song s, int at, boolean resume) throws Exception {
         if (seq == null) {
             syn = Engine.synth(); if (Boolean.getBoolean("salva.mudo")) syn.openStream(null, null); else syn.open(); Engine.loadBank(syn);
-            seq = MidiSystem.getSequencer(false); seq.open(); seq.getTransmitter().setReceiver(syn.getReceiver());
+            seq = MidiSystem.getSequencer(false); seq.open(); seq.getTransmitter().setReceiver(syn.getReceiver()); volume();
         }
-        if (seq.getSequence() != s.seq()) seq.setSequence(s.seq());
-        seq.setMicrosecondPosition((long) (at / 1000.0 * s.seconds() * 1e6)); seq.start();
+        if (seq.getSequence() != s.seq()) { seq.setSequence(s.seq()); resume = false; }
+        loop();
+        if (!resume) seq.setMicrosecondPosition((long) (at / 1000.0 * s.seconds() * 1e6)); seq.start();
     }
     void closeSound() { try { if (seq != null) seq.close(); if (syn != null) syn.close(); } catch (RuntimeException e) { e.printStackTrace(); } seq = null; syn = null; }
     void mute() { if (seq == null || song == null || song.params().style() != style.getSelectedIndex()) return; boolean[] b = mask(); for (int i = 0; i < b.length; i++) seq.setTrackMute(i + 1, !b[i]); }
 
     void progress() {
         if (seq == null || !seq.isRunning()) { if (!busy) stop(); return; }
-        double s = seq.getMicrosecondPosition() / 1e6; if (s >= song.seconds()) { stop(); return; }
+        double s = seq.getMicrosecondPosition() / 1e6; if (s >= song.seconds() && !repeating()) { stop(); return; }
         if (!pos.getValueIsAdjusting()) { filling = true; pos.setValue((int) (s / song.seconds() * 1000)); filling = false; now.setText(time(s)); now.repaint(); }
     }
     void stop() {
         tick.stop(); if (seq != null && seq.isRunning()) seq.stop();
-        if (syn != null && syn.isOpen()) for (var c : syn.getChannels()) if (c != null) c.allNotesOff();
+        quiet(); playing(false);
         filling = true; pos.setValue(0); filling = false; now.setText("0:00"); now.repaint(); if (!busy) status(null);
     }
 
     void random() { if (!busy) { name.setText(Engine.randomName(Lang.pt)); name.setCaretPosition(0); } }
     void quit() { closeSound(); f.dispose(); System.exit(0); }
 
+    // ---------- historico ----------
+    static final int IN_MENU = 8;
+    void fillHistory() {
+        List<JMenuItem> l = new ArrayList<>(); Engine.Params q = peek();
+        l.add(item(get(q != null && History.favorites.contains(q) ? "favDel" : "favAdd"), "Ctrl+D", this::favorite)); l.add(item(get("histAll"), "Ctrl+H", this::history));
+        if (!History.recent.isEmpty()) l.add(null);
+        for (Engine.Params r : History.recent.subList(0, Math.min(IN_MENU, History.recent.size()))) { String t = History.title(r); l.add(item(esc(t.length() > 44 ? t.substring(0, 42) + "..." : t), "", () -> open(r))); }
+        fill(mHistory, l.toArray(JMenuItem[]::new));
+    }
+    /** O que esta na tela, sem mostrar mensagens; null se algo estiver errado. */
+    Engine.Params peek() {
+        String n = name.getText().trim(); int si = style.getSelectedIndex(), b = bpmOr(-1), bars = barsOr(-1); if (n.isEmpty()) return null;
+        if (auto.isSelected()) return new Engine.Params(n, si, false, 0, 0, 0);
+        return b < 40 || b > 240 || bars < cur().minBars() || bars > cur().maxBars() ? null : new Engine.Params(n, si, true, b, cur().hasKey() ? key.getSelectedIndex() : 0, bars);
+    }
+    void favorite() { Engine.Params q = params(); if (q != null) status(get(History.toggle(q) ? "favAdded" : "favRemoved")); }
+    /** Poe na tela uma musica guardada e toca. */
+    void open(Engine.Params q) {
+        if (busy) return; stop(); name.setText(q.name()); name.setCaretPosition(0); style.setSelectedIndex(q.style()); (q.manual() ? manual : auto).setSelected(true);
+        if (q.manual()) { bpm.setText("" + q.bpm()); if (cur().hasKey()) key.setSelectedIndex(q.key()); setLen(q.bars()); }
+        sync(); play();
+    }
+    void history() {
+        Dlg d = new Dlg(f, get("histTitle"), 360, 236, true); Combo show = new Combo(new String[] {get("histList"), get("favList")});
+        DefaultListModel<Engine.Params> md = new DefaultListModel<>(); JList<Engine.Params> li = new JList<>(md) { // fora das linhas nao ha musica
+            @Override public int locationToIndex(Point p) { int i = super.locationToIndex(p); return i < 0 || !getCellBounds(i, i).contains(p) ? -1 : i; }
+        }; JScrollPane sp = scroll(li, 18); Lbl none = new Lbl(get("histNone"));
+        li.setFixedCellHeight(18 * S); li.setFixedCellWidth(10);
+        li.setCellRenderer((l, v, i, sel, foc) -> new JComponent() { @Override protected void paintComponent(Graphics g) { W98.rect(g, sel ? NAVY : Color.WHITE, 0, 0, getWidth() / S + 1, 18); W98.text(g, esc(History.title(v)), 4, 13, false, sel ? Color.WHITE : Color.BLACK); } });
+        Btn[] b = new Btn[4]; Runnable[] fill = new Runnable[1];
+        java.util.function.Supplier<List<Engine.Params>> src = () -> show.getSelectedIndex() == 0 ? History.recent : History.favorites;
+        Runnable buttons = () -> { Engine.Params q = li.getSelectedValue(); for (int i = 0; i < 3; i++) b[i].setEnabled(q != null); b[1].setEnabled(q != null && !History.favorites.contains(q)); b[3].setEnabled(show.getSelectedIndex() == 0 && !md.isEmpty()); };
+        Runnable go = () -> { Engine.Params q = li.getSelectedValue(); if (q != null) { d.dispose(); open(q); } };
+        Runnable del = () -> { Engine.Params q = li.getSelectedValue(); if (q != null) { int i = li.getSelectedIndex(); src.get().remove(q); History.save(); fill[0].run(); li.setSelectedIndex(Math.min(i, md.size() - 1)); } };
+        fill[0] = () -> { md.clear(); src.get().forEach(md::addElement); none.setVisible(md.isEmpty()); if (!md.isEmpty()) li.setSelectedIndex(0); buttons.run(); };
+        b[0] = put(d.p, new Btn(get("play"), go), 274, 57, 75, 23);
+        b[1] = put(d.p, new Btn(get("favorite"), () -> { History.toggle(li.getSelectedValue()); buttons.run(); }), 274, 84, 75, 23);
+        b[2] = put(d.p, new Btn(get("remove"), del), 274, 111, 75, 23);
+        b[3] = put(d.p, new Btn(get("clear"), () -> { if (message(d, WARN, get("mClear"), true)) { History.recent.clear(); History.save(); fill[0].run(); } }), 274, 138, 75, 23);
+        put(d.p, new Btn(get("closeBtn"), d::dispose), 274, 201, 75, 23);
+        put(d.p, lbl(get("show"), show), 12, 29, 48, 21); put(d.p, show, 62, 29, 120, 21); put(d.p, none, 20, 64, 200, 18); put(d.p, sp, 12, 57, 254, 167); d.p.setComponentZOrder(none, 0);
+        show.addActionListener(e -> fill[0].run()); li.addListSelectionListener(e -> buttons.run()); key(li, "DELETE", del);
+        li.addMouseListener(new MouseAdapter() {
+            @Override public void mousePressed(MouseEvent e) { if (li.locationToIndex(e.getPoint()) < 0) li.clearSelection(); }
+            @Override public void mouseClicked(MouseEvent e) { if (e.getClickCount() == 2) go.run(); }
+        });
+        fill[0].run(); d.open(b[0]);
+    }
+    static JScrollPane scroll(JList<?> li, int step) {
+        JScrollPane sp = new JScrollPane(li, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER); li.setBackground(Color.WHITE); li.setSelectionMode(ListSelectionModel.SINGLE_SELECTION); sp.getViewport().setBackground(Color.WHITE);
+        sp.setBorder(new Edge(2, 2, 2, 2)); sp.getVerticalScrollBar().setUI(new Scroll()); sp.getVerticalScrollBar().setPreferredSize(new Dimension(16 * S, 16)); sp.getVerticalScrollBar().setUnitIncrement(step * S); return sp;
+    }
+
     // ---------- salvar ----------
     void save() { withSong(this::saveDialog); }
     void saveDialog() {
         Dlg d = new Dlg(f, get("saveTitle"), 400, 118, true);
         Fld dir = new Fld(cfg("pasta", new File(System.getProperty("user.home"), "Music" + File.separator + "Salvahelix").getPath()));
-        Fld file = new Fld(song.params().name().replaceAll("[\\\\/:*?\"<>|]", "_") + " - " + (Lang.pt ? cur().pt() : cur().en())); Combo type = new Combo(new String[] {get("wav"), get("mid")}); type.setSelectedIndex(num("tipo", 0));
+        Fld file = new Fld(song.params().name().replaceAll("[\\\\/:*?\"<>|]", "_") + " - " + (Lang.pt ? cur().pt() : cur().en())); Combo type = new Combo(new String[] {get("wav"), get("mid"), get("mp3")}); type.setSelectedIndex(Math.max(0, Math.min(2, num("tipo", 0))));
         put(d.p, lbl(get("saveIn"), dir), 12, 32, 88, 21); put(d.p, dir, 102, 32, 204, 21);
         put(d.p, lbl(get("fileName"), file), 12, 59, 88, 21); put(d.p, file, 102, 59, 204, 21);
         put(d.p, lbl(get("type"), type), 12, 86, 88, 21); put(d.p, type, 102, 86, 204, 21);
         put(d.p, new Btn(get("browse"), () -> {
             FileDialog fd = new FileDialog(d, get("saveTitle"), FileDialog.SAVE); fd.setDirectory(dir.getText()); fd.setFile(file.getText() + ext(type)); fd.setVisible(true);
-            if (fd.getFile() != null) { dir.setText(new File(fd.getDirectory()).getPath()); file.setText(fd.getFile().replaceFirst("(?i)\\.(wav|mid)$", "")); }
+            if (fd.getFile() != null) { dir.setText(new File(fd.getDirectory()).getPath()); file.setText(fd.getFile().replaceFirst("(?i)\\.(wav|mid|mp3)$", "")); }
         }), 314, 31, 75, 23);
         Btn go = put(d.p, new Btn(get("doSave"), () -> {
-            String n = file.getText().trim().replaceFirst("(?i)\\.(wav|mid)$", "");
+            String n = file.getText().trim().replaceFirst("(?i)\\.(wav|mid|mp3)$", "");
             if (n.isEmpty() || n.matches(".*[\\\\/:*?\"<>|].*")) { message(d, WARN, get("mFileName"), false); return; }
             File out = new File(dir.getText().trim(), n + ext(type));
             if (out.exists() && !message(d, WARN, get("mExists", out.getName()), true)) return;
-            CFG.setProperty("pasta", dir.getText().trim()); CFG.setProperty("tipo", "" + type.getSelectedIndex()); store(); d.dispose(); write(out, type.getSelectedIndex() == 1);
+            CFG.setProperty("pasta", dir.getText().trim()); CFG.setProperty("tipo", "" + type.getSelectedIndex()); store(); d.dispose(); write(out, type.getSelectedIndex());
         }), 314, 58, 75, 23);
         put(d.p, new Btn(get("cancel"), d::dispose), 314, 85, 75, 23); d.open(go);
     }
-    private static String ext(Combo t) { return t.getSelectedIndex() == 1 ? ".mid" : ".wav"; }
-    void write(File out, boolean midi) {
+    private static String ext(Combo t) { return new String[] {".wav", ".mid", ".mp3"}[t.getSelectedIndex()]; }
+    void write(File out, int type) {
         Dlg d = new Dlg(f, get("saving"), 300, 100, false); Progress bar = new Progress(); boolean[] stop = {false}; boolean[] b = mask().clone(); Engine.Song s = song;
         put(d.p, new Lbl(get("savingFile", out.getName())), 12, 26, 276, 18); put(d.p, bar, 12, 46, 276, 18); put(d.p, new Btn(get("cancel"), () -> stop[0] = true), 112, 70, 75, 23);
         Timer show = new Timer(100, e -> bar.repaint()); show.start();
         work.submit(() -> {
             Exception er = null;
-            try { if (midi) Engine.saveMidi(s, b, out); else Engine.saveWav(s, b, out, v -> bar.v = v, () -> stop[0]); } catch (Exception e) { er = e; }
+            try { if (type == 1) Engine.saveMidi(s, b, out); else if (type == 2) Engine.saveMp3(s, b, out, v -> bar.v = v, () -> stop[0]); else Engine.saveWav(s, b, out, v -> bar.v = v, () -> stop[0]); } catch (Exception e) { er = e; }
             Exception x = er;
             SwingUtilities.invokeLater(() -> { show.stop(); d.dispose(); if (x == null) status(get("saved", out.getName())); else if (!stop[0]) { x.printStackTrace(); message(f, ERROR, get("mSave"), false); } });
         });
@@ -299,8 +379,8 @@ final class App {
             CFG.setProperty("duracao", un.getSelectedIndex() == 0 ? "minutos" : "compassos"); CFG.setProperty("tamanho", "" + sz.getSelectedIndex()); CFG.setProperty("icone", pick[0]); store();
             if (keyOld != dk.getSelectedIndex() && (manual.isSelected() || song == null)) key.setSelectedIndex(dk.getSelectedIndex());
             if (min0 != inMinutes()) { unit.setText(get(inMinutes() ? "minutes" : "bars")); setLen(bars); }
-            d.dispose(); boolean pl = seq != null && seq.isRunning(); int at = pos.getValue(); build(f.getLocation());
-            if (pl) { filling = true; pos.setValue(at); filling = false; status(get("playing", song.params().name())); }
+            d.dispose(); boolean pl = seq != null && seq.isRunning(), pa = paused; int at = pos.getValue(); build(f.getLocation());
+            if (pl || pa) { filling = true; pos.setValue(at); filling = false; now.setText(time(at / 1000.0 * song.seconds())); playing(pl); paused = pa; if (pa) status(get("paused")); }
         }), 110, 200, 75, 23);
         put(d.p, new Btn(get("cancel"), d::dispose), 191, 200, 75, 23); d.open(ok);
     }
@@ -308,9 +388,9 @@ final class App {
     String pickIcon(Window o, String cur) {
         Dlg d = new Dlg(o, get("iconTitle"), 330, 206, true); String[] res = {null}; String file0 = Arrays.asList(WinIcons.FILES).contains(cur.split(",")[0]) ? cur.split(",")[0] : WinIcons.FILES[0];
         Combo file = new Combo(WinIcons.FILES); file.setSelectedItem(file0); DefaultListModel<BufferedImage> md = new DefaultListModel<>(); JList<BufferedImage> li = new JList<>(md);
-        li.setLayoutOrientation(JList.HORIZONTAL_WRAP); li.setVisibleRowCount(-1); li.setFixedCellWidth(41 * S); li.setFixedCellHeight(40 * S); li.setBackground(Color.WHITE); li.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        li.setLayoutOrientation(JList.HORIZONTAL_WRAP); li.setVisibleRowCount(-1); li.setFixedCellWidth(41 * S); li.setFixedCellHeight(40 * S);
         li.setCellRenderer((l, v, i, sel, foc) -> new JComponent() { @Override protected void paintComponent(Graphics g) { if (sel) W98.rect(g, NAVY, 0, 0, 41, 40); g.drawImage(v, 4 * S, 4 * S, 32 * S, 32 * S, null); } });
-        JScrollPane sp = new JScrollPane(li, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER); sp.setBorder(new Edge(2, 2, 2, 2)); sp.getVerticalScrollBar().setUI(new Scroll()); sp.getVerticalScrollBar().setPreferredSize(new Dimension(16 * S, 16)); sp.getVerticalScrollBar().setUnitIncrement(40 * S);
+        JScrollPane sp = scroll(li, 40);
         Lbl none = new Lbl(get("iconNone"));
         Runnable fill = () -> { md.clear(); WinIcons.load((String) file.getSelectedItem()).forEach(md::addElement); none.setVisible(md.isEmpty()); if (!md.isEmpty()) li.setSelectedIndex(0); };
         put(d.p, lbl(get("iconFile"), file), 12, 30, 54, 21); put(d.p, file, 68, 30, 160, 21); put(d.p, lbl(get("iconPick"), li), 12, 55, 200, 16); put(d.p, none, 24, 80, 200, 18); put(d.p, sp, 12, 73, 306, 94);

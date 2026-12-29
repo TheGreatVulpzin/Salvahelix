@@ -6,7 +6,7 @@ Gerador de músicas aleatórias para Windows, em Java/Swing, com visual de Windo
 
 - Versão 1.1 pronta. Esta pasta é o repositório git (branch `main`). `../Salvahelix-1.1.zip` é o programa montado para Windows.
 - Repositório público no GitHub: `TheGreatVulpzin/Salvahelix`, licença GPL-3.
-- Próximo passo pedido: melhorar a interface e as funcionalidades (1.2).
+- Versão 1.2 no branch `1.2`: pausar, volume geral, repetir, histórico e favoritos, salvar em MP3, nome sorteado ao abrir. Falta montar o pacote e publicar, com o OK do Vulpzin.
 
 ## Compilar e abrir
 
@@ -25,7 +25,8 @@ Mesmo estilo do OpenSubRosa24. Uma tag anotada `vX.Y.Z` dispara `.github/workflo
 
 - `App`: janela e fluxo. Posições fixas em pixels da época, multiplicadas por `W98.S`.
 - `W98`: controles desenhados à mão (botões, listas, menus, janelas). Não usar o visual do sistema: o modo Clássico não existe desde o Windows 8.
-- `Engine`: gera com o SoundHelix, separa uma trilha MIDI por instrumento, exporta MIDI/WAV, sorteia nomes.
+- `Engine`: gera com o SoundHelix, separa uma trilha MIDI por instrumento, exporta MIDI/WAV/MP3, sorteia nomes.
+- `History`: últimas 20 músicas e favoritas, no `config.properties`. Guarda só o nome e os ajustes, sem os instrumentos marcados (decisão do Vulpzin).
 - `Lang`: todos os textos, em português e inglês. `&` marca a letra sublinhada.
 - `Icons16`: ícones próprios da barra. `WinIcons`: lê `app/icones` e ícones do Windows do usuário.
 - `src/org/apache/log4j`: substituto mínimo do log4j 1.2, de propósito.
@@ -37,6 +38,7 @@ Mesmo estilo do OpenSubRosa24. Uma tag anotada `vX.Y.Z` dispara `.github/workflo
 - Precisa de `--add-exports java.desktop/com.sun.media.sound=ALL-UNNAMED`.
 - Ao mudar as fontes em `res/`, usar `res/fonte.py` (pixels de 13 px da MS Sans Serif do Wine).
 - Os ícones de `app/icones` vão no repositório, por decisão do Vulpzin (28/12/2026). São da Microsoft e a GPL não os cobre. O ícone do `.exe` é o teclado com notas, o mesmo do pacote da 1.1.
+- O MP3 usa o jump3r 1.0.5 (LAME em Java, LGPL 2.1), em `app/lib`. Ele é lento: 4min53s de música levaram 73 s em um i3-5005U. O volume geral não muda os arquivos salvos.
 - O exemplo Popcorn do SoundHelix ficou de fora por causa da melodia protegida.
 
 ## Preferências do Vulpzin neste projeto
@@ -45,6 +47,6 @@ Mesmo estilo do OpenSubRosa24. Uma tag anotada `vX.Y.Z` dispara `.github/workflo
 - Fidelidade ao Windows 98, com recursos prontos quando houver.
 - Barra de botões com ícones de 16x16 e texto embaixo. Sem contagem de instrumentos na barra de status. Ajustes só com "Automático" e "Manual".
 
-## Ideias para a 1.2 (nenhuma aprovada ainda)
+## Ideias para depois da 1.2 (nenhuma aprovada ainda)
 
-Volume geral e por instrumento; carregar outro banco `.sf2`; histórico e favoritos; salvar em MP3/OGG; gerar várias de uma vez; estilos novos; modo para jogos (loop e instrumentos separados).
+Volume por instrumento; carregar outro banco `.sf2`; gerar várias de uma vez; estilos novos; modo para jogos (loop e instrumentos separados).

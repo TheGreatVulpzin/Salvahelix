@@ -8,7 +8,7 @@ Salvahelix composes a whole song from a name. It works without internet.
 2. Open Salvahelix.exe.
 
 You do not need to install Java. The same name with the same settings always makes the same song.
-Shortcuts: F5 Generate, F6 Random name, F7 Play, F8 Stop, Ctrl+S Save, F1 About.
+Shortcuts: F5 Generate, F6 Random name, F7 Play or pause, F8 Stop, F9 Repeat, Ctrl+S Save, Ctrl+D Add to favorites, Ctrl+H History, F1 About.
 To change the icons of the buttons, replace the .png files in app\icones.
 Verify the download: Get-FileHash .\Salvahelix-vVERSION.zip -Algorithm SHA256
 It must be the same as the line in the .sha256 file of the release.
@@ -22,7 +22,7 @@ O Salvahelix compoe uma musica inteira a partir de um nome. Ele funciona sem int
 2. Abra Salvahelix.exe.
 
 Voce nao precisa instalar o Java. O mesmo nome com os mesmos ajustes sempre gera a mesma musica.
-Atalhos: F5 Gerar, F6 Sortear nome, F7 Tocar, F8 Parar, Ctrl+S Salvar, F1 Sobre.
+Atalhos: F5 Gerar, F6 Sortear nome, F7 Tocar ou pausar, F8 Parar, F9 Repetir, Ctrl+S Salvar, Ctrl+D Adicionar aos favoritos, Ctrl+H Historico, F1 Sobre.
 Para trocar os icones dos botoes, substitua os .png da pasta app\icones.
 Confira o download: Get-FileHash .\Salvahelix-vVERSION.zip -Algorithm SHA256
 O resultado deve ser igual a linha do arquivo .sha256 da release.

@@ -1,2 +1,3 @@
 Main-Class: salvahelix.App
+Class-Path: lib/jump3r-1.0.5.jar
 Add-Exports: java.desktop/com.sun.media.sound

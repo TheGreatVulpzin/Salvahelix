@@ -29,7 +29,10 @@ final class W98 {
     static void windowEdge(Graphics g, int x, int y, int w, int h) { edge(g, LIGHT, DARK, x, y, w, h); edge(g, Color.WHITE, SHADOW, x + 1, y + 1, w - 2, h - 2); }
     static void sunken(Graphics g, int x, int y, int w, int h) { edge(g, SHADOW, Color.WHITE, x, y, w, h); edge(g, DARK, LIGHT, x + 1, y + 1, w - 2, h - 2); }
 
-    static String plain(String s) { return s.replace("&", ""); }
+    static String plain(String s) { return s.replace("&", "").replace(AMP, '&'); }
+    /** Um & que e texto mesmo, e nao a marca da letra sublinhada. */
+    private static final char AMP = '\uE000';
+    static String esc(String s) { return s.replace('&', AMP); }
     static int mnemonic(String s) { int i = s.indexOf('&'); return i < 0 ? 0 : Character.toUpperCase(s.charAt(i + 1)); }
     static int width(String s, boolean bold) { return (new Canvas().getFontMetrics(font(bold)).stringWidth(plain(s)) + S - 1) / S; }
     static void text(Graphics g, String s, int x, int base, boolean bold, Color c) {
@@ -84,8 +87,9 @@ final class W98 {
 
     /** Botao da barra de ferramentas: icone em cima, texto embaixo, relevo so com o mouse (como no Windows 98). */
     static class Tool extends Btn {
-        final int icon;
+        int icon;
         Tool(String s, int ic, Runnable r) { super(s, r); icon = ic; setFocusable(false); setRolloverEnabled(true); }
+        void set(String s, int ic) { raw = s; icon = ic; setText(plain(s)); repaint(); }
         @Override protected void paintComponent(Graphics g) {
             int w = getWidth() / S, h = getHeight() / S; boolean dn = getModel().isArmed() && getModel().isPressed(); int o = dn ? 1 : 0;
             rect(g, FACE, 0, 0, w, h);
@@ -195,7 +199,7 @@ final class W98 {
     }
 
     static class Slider extends JSlider {
-        Slider() { super(0, 1000, 0); setOpaque(false); setUI(new UI(this)); }
+        Slider(int max, int v) { super(0, max, v); setOpaque(false); setUI(new UI(this)); }
         @Override public void updateUI() { setUI(new UI(this)); }
         static class UI extends BasicSliderUI {
             UI(JSlider s) { super(s); }
@@ -276,13 +280,26 @@ final class W98 {
         m.setMnemonic(mnemonic(s)); m.setBorder(null); m.setOpaque(false); m.setPreferredSize(new Dimension((width(s, false) + 12) * S, 18 * S));
         JPopupMenu p = m.getPopupMenu(); p.setBackground(FACE);
         p.setBorder(new AbstractBorder() { @Override public Insets getBorderInsets(Component c, Insets i) { i.set(3 * S, 3 * S, 3 * S, 3 * S); return i; } @Override public void paintBorder(Component c, Graphics g, int x, int y, int w, int h) { windowEdge(g, 0, 0, w / S, h / S); } });
+        fill(m, items); return m;
+    }
+    static void fill(JMenu m, JMenuItem... items) {
+        m.removeAll(); JPopupMenu p = m.getPopupMenu();
         for (JMenuItem i : items) if (i == null) { JComponent l = new JComponent() { @Override protected void paintComponent(Graphics g) { rect(g, SHADOW, 1, 3, getWidth() / S - 2, 1); rect(g, Color.WHITE, 1, 4, getWidth() / S - 2, 1); } }; l.setPreferredSize(new Dimension(S, 8 * S)); p.add(l); } else m.add(i);
-        return m;
     }
-    static JMenuItem item(String s, String key, Runnable r) {
-        JMenuItem i = new JMenuItem(plain(s), mnemonic(s)) { @Override protected void paintComponent(Graphics g) { boolean on = isArmed(); int w = getWidth() / S, h = getHeight() / S; rect(g, on ? NAVY : FACE, 0, 0, w, h); Color c = on ? Color.WHITE : Color.BLACK; text(g, s, 18, (h + 9) / 2, false, c); text(g, key, w - 14 - width(key, false), (h + 9) / 2, false, c); } };
-        i.setBorder(null); i.setPreferredSize(new Dimension((width(s, false) + 18 + (key.isEmpty() ? 14 : 34 + width(key, false))) * S, 19 * S)); i.addActionListener(e -> r.run()); return i;
+    static class Item extends JMenuItem {
+        private String raw; private final String key; private boolean check;
+        Item(String s, String k, Runnable r) {
+            key = k; setBorder(null); set(s); addActionListener(e -> r.run());
+        }
+        Item set(String s) { raw = s; setText(plain(s)); setMnemonic(mnemonic(s)); setPreferredSize(new Dimension((width(s, false) + 18 + (key.isEmpty() ? 14 : 34 + width(key, false))) * S, 19 * S)); return this; }
+        Item check(boolean b) { check = b; repaint(); return this; }
+        @Override protected void paintComponent(Graphics g) {
+            boolean on = isArmed(); int w = getWidth() / S, h = getHeight() / S; rect(g, on ? NAVY : FACE, 0, 0, w, h); Color c = !isEnabled() ? SHADOW : on ? Color.WHITE : Color.BLACK;
+            if (check) for (int i = 0; i < 7; i++) rect(g, c, 6 + i, (h - 13) / 2 + new int[] {5, 6, 7, 6, 5, 4, 3}[i], 1, 3);
+            text(g, raw, 18, (h + 9) / 2, false, c); text(g, key, w - 14 - width(key, false), (h + 9) / 2, false, c);
+        }
     }
+    static Item item(String s, String key, Runnable r) { return new Item(s, key, r); }
 
     // ---------- mensagens ----------
     static final int WARN = 0, ERROR = 1;

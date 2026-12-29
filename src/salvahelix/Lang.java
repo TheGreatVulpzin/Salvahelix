@@ -21,9 +21,14 @@ final class Lang {
         t("gAdjust", "Ajustes", "Adjustments"); t("auto", "Automático", "Automatic"); t("manual", "Manual", "Manual");
         t("key", "Tom:", "Key:"); t("length", "Duração:", "Length:"); t("minutes", "minutos", "minutes"); t("bars", "compassos", "bars");
         t("gParts", "Instrumentos", "Instruments"); t("gPlay", "Reprodução", "Playback"); t("position", "Posição na música", "Position in the song");
+        t("pause", "Pa&usar", "Pa&use"); t("paused", "Pausado", "Paused"); t("repeat", "&Repetir", "R&epeat"); t("volume", "Volume: {0}%", "Volume: {0}%");
+        t("history", "&Histórico", "Hi&story"); t("favAdd", "&Adicionar aos favoritos", "&Add to favorites"); t("favDel", "&Remover dos favoritos", "&Remove from favorites"); t("histAll", "&Histórico e favoritos...", "&History and favorites...");
+        t("histTitle", "Histórico e favoritos", "History and favorites"); t("show", "Mostrar:", "Show:"); t("histList", "Histórico", "History"); t("favList", "Favoritos", "Favorites"); t("histNone", "Nenhuma música ainda.", "No songs yet.");
+        t("favorite", "&Favoritar", "&Favorite"); t("remove", "&Remover", "&Remove"); t("clear", "&Limpar", "&Clear"); t("closeBtn", "Fechar", "Close"); t("mClear", "Deseja apagar todo o histórico?\nOs favoritos continuam.", "Do you want to clear the whole history?\nThe favorites stay.");
+        t("favAdded", "Adicionada aos favoritos", "Added to favorites"); t("favRemoved", "Removida dos favoritos", "Removed from favorites");
         t("ready", "Pronto", "Ready"); t("generating", "Gerando...", "Generating..."); t("playing", "Tocando \"{0}\"", "Playing \"{0}\""); t("done", "Música gerada", "Song generated");
         t("saveTitle", "Salvar música", "Save song"); t("saveIn", "Salvar em:", "Save in:"); t("fileName", "Nome do arquivo:", "File name:"); t("type", "Tipo:", "Type:");
-        t("wav", "Áudio WAV (*.wav)", "WAV audio (*.wav)"); t("mid", "Arquivo MIDI (*.mid)", "MIDI file (*.mid)");
+        t("wav", "Áudio WAV (*.wav)", "WAV audio (*.wav)"); t("mid", "Arquivo MIDI (*.mid)", "MIDI file (*.mid)"); t("mp3", "Áudio MP3 (*.mp3)", "MP3 audio (*.mp3)");
         t("browse", "P&rocurar...", "&Browse..."); t("doSave", "&Salvar", "&Save"); t("cancel", "Cancelar", "Cancel"); t("ok", "OK", "OK"); t("yes", "&Sim", "&Yes"); t("no", "&Não", "&No");
         t("saving", "Salvando", "Saving"); t("savingFile", "Salvando \"{0}\"...", "Saving \"{0}\"..."); t("saved", "\"{0}\" salvo", "\"{0}\" saved");
         t("mName", "Digite um nome para a música.", "Type a name for the song."); t("mPart", "Escolha pelo menos um instrumento.", "Choose at least one instrument.");
@@ -35,7 +40,7 @@ final class Lang {
         t("mGen", "Não foi possível gerar a música.\nTente outro nome ou outra duração.", "The song could not be generated.\nTry another name or length.");
         t("mSound", "Não foi possível abrir a saída de som.\nVocê ainda pode salvar a música.", "The sound output could not be opened.\nYou can still save the song.");
         t("mFileName", "Digite um nome de arquivo válido.", "Type a valid file name.");
-        t("aboutTitle", "Sobre o Salvahelix", "About Salvahelix"); t("version", "Versão 1.1", "Version 1.1"); t("madeBy", "Feito por Vulpzin e Feliperia.", "Made by Vulpzin and Feliperia.");
+        t("aboutTitle", "Sobre o Salvahelix", "About Salvahelix"); t("version", "Versão 1.2", "Version 1.2"); t("madeBy", "Feito por Vulpzin e Feliperia.", "Made by Vulpzin and Feliperia.");
         t("based", "Baseado no SoundHelix 0.9,\nde Thomas Schürger.", "Based on SoundHelix 0.9,\nby Thomas Schürger."); t("license", "Software livre, licença GPL versão 3.", "Free software, GPL version 3 license.");
         t("setTitle", "Opções", "Options"); t("language", "Idioma:", "Language:"); t("notes", "Escrita do tom:", "Key names:"); t("defKey", "Tom padrão:", "Default key:"); t("unit", "Duração em:", "Length in:");
         t("size", "Tamanho:", "Size:"); t("sizeAuto", "Automático", "Automatic"); t("icon", "Ícone:", "Icon:"); t("change", "&Trocar...", "C&hange...");
