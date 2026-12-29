@@ -4,9 +4,9 @@ Gerador de músicas aleatórias para Windows, em Java/Swing, com visual de Windo
 
 ## Situação
 
-- Versão 1.1 pronta. Esta pasta é o repositório git (branch `main`). `../Salvahelix-1.1.zip` é o programa montado para Windows.
+- Esta pasta é o repositório git (branch `main`).
 - Repositório público no GitHub: `TheGreatVulpzin/Salvahelix`, licença GPL-3.
-- Versão 1.2 no branch `1.2`: pausar, volume geral, repetir, histórico e favoritos, salvar em MP3, nome sorteado ao abrir. Falta montar o pacote e publicar, com o OK do Vulpzin.
+- Versão 1.2 publicada em 29/12/2026: pausar, volume geral, repetir, histórico e favoritos, salvar em MP3, nome sorteado ao abrir.
 
 ## Compilar e abrir
 

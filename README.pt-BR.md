@@ -2,7 +2,7 @@
 
 # Salvahelix
 
-![Versão: 1.1](https://img.shields.io/badge/vers%C3%A3o-1.1-ff69b4)
+![Versão: 1.2](https://img.shields.io/badge/vers%C3%A3o-1.2-ff69b4)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 ![Language: Java](https://img.shields.io/badge/language-Java-ED8B00)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-lightgrey)
@@ -20,7 +20,9 @@ Por enquanto ele é bem básico, mas eu pretendo atualizar mais no futuro com ma
 - **Três estilos:** Piano, Piano 2 (a grande sequência) e Percussão.
 - **Sortear nome:** Sem ideia? Deixe ele inventar um.
 - **Instrumentos:** Ligue e desligue cada um, até com a música tocando!
-- **Salvar:** Gostou? Exporte em WAV ou MIDI, só com os instrumentos que você deixou ligados.
+- **Reprodução:** Pause, mude o volume ou deixe a música repetindo.
+- **Histórico e favoritos:** As últimas 20 músicas ficam guardadas, e as favoritas ficam pelo tempo que você quiser.
+- **Salvar:** Gostou? Exporte em WAV, MP3 ou MIDI, só com os instrumentos que você deixou ligados.
 - **Dois idiomas:** Português e inglês.
 
 ## Início Rápido
@@ -37,9 +39,12 @@ Você não precisa instalar o Java, o zip já vem com ele embutido!
 | --- | --- |
 | `F5` | Gerar |
 | `F6` | Sortear nome |
-| `F7` | Tocar |
+| `F7` | Tocar ou pausar |
 | `F8` | Parar |
+| `F9` | Repetir |
 | `Ctrl+S` | Salvar |
+| `Ctrl+D` | Adicionar aos favoritos |
+| `Ctrl+H` | Histórico e favoritos |
 | `F1` | Sobre |
 
 ## Desenvolvimento
@@ -55,7 +60,7 @@ O resultado fica em `build/app/Salvahelix.jar`.
 
 - `src/salvahelix`: a janela, os textos, a geração e a exportação.
 - `src/com/soundhelix`: o SoundHelix, com correções.
-- `app`: os estilos, os sons e os ícones. Para trocar um ícone, troque o `.png` em `app/icones`.
+- `app`: os estilos, os sons, os ícones e a biblioteca de MP3. Para trocar um ícone, troque o `.png` em `app/icones`.
 - `res`: a fonte pixelada e o script que faz ela.
 - `launcher`: o código do `Salvahelix.exe`, compilado com o MSVC.
 
@@ -64,11 +69,12 @@ O resultado fica em `build/app/Salvahelix.jar`.
 - **Vulpzin** e **Feliperia:** o Salvahelix.
 - **Thomas Schürger:** o [SoundHelix](https://www.soundhelix.com), que compõe as músicas.
 - **Tim Brechbill:** o TimGM6mb, o banco de sons.
+- **Projeto LAME, Ken Handel, Vadym Vikulin e Hanns Holger Rutz:** o [jump3r](https://codeberg.org/sciss/jump3r), que salva os arquivos MP3.
 - **Huw D M Davies e Dmitry Timoshkov:** a fonte, do projeto [Wine](https://www.winehq.org).
 
 ## Licença
 
-O Salvahelix está licenciado sob a GNU General Public License v3.0. Veja [LICENSE](LICENSE) para detalhes. A fonte e o banco de sons têm licenças próprias, que estão em [LICENSES/Credits.txt](LICENSES/Credits.txt).
+O Salvahelix está licenciado sob a GNU General Public License v3.0. Veja [LICENSE](LICENSE) para detalhes. A fonte, o banco de sons e o jump3r têm licenças próprias, que estão em [LICENSES/Credits.txt](LICENSES/Credits.txt).
 
 ## Aviso de IA
 
