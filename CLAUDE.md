@@ -7,7 +7,7 @@ Gerador de músicas aleatórias para Windows, em Java/Swing, com visual de Windo
 - Esta pasta é o repositório git (branch `main`).
 - Repositório público no GitHub: `TheGreatVulpzin/Salvahelix`, licença GPL-3.
 - Versão 1.2 publicada em 28/12/2026: pausar, volume geral, repetir, histórico e favoritos, salvar em MP3, nome sorteado ao abrir.
-- Versão 1.3 no branch `1.3`, sem publicar: volume por instrumento, gerar em lote, outro banco de sons, exportar loop (para jogos).
+- Versão 1.3 publicada em 29/12/2026: volume por instrumento, gerar em lote, outro banco de sons, exportar loop (para jogos).
 
 ## Compilar e abrir
 
@@ -57,6 +57,6 @@ Mesmo estilo do OpenSubRosa24. Uma tag anotada `vX.Y.Z` dispara `.github/workflo
 - Fidelidade ao Windows 98, com recursos prontos quando houver.
 - Barra de botões com ícones de 16x16 e texto embaixo. Sem contagem de instrumentos na barra de status. Ajustes só com "Automático" e "Manual".
 
-## Ideias para depois da 1.2 (nenhuma aprovada ainda)
+## Ideias para depois da 1.3 (nenhuma aprovada ainda)
 
-Volume por instrumento; carregar outro banco `.sf2`; gerar várias de uma vez; estilos novos; modo para jogos (loop e instrumentos separados).
+Editor de estilos (hoje a lista `Engine.STYLES` é fixa no código); estilos novos; botão de ajuda nas janelas.
