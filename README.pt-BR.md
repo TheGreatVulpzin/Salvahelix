@@ -2,7 +2,7 @@
 
 # Salvahelix
 
-![Versão: 1.3](https://img.shields.io/badge/vers%C3%A3o-1.3-ff69b4)
+![Versão: 1.4](https://img.shields.io/badge/vers%C3%A3o-1.4-ff69b4)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 ![Language: Java](https://img.shields.io/badge/language-Java-ED8B00)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-lightgrey)
@@ -17,7 +17,10 @@ Por enquanto ele é bem básico, mas eu pretendo atualizar mais no futuro com ma
 
 ## O Que Tem Nele?
 
-- **Três estilos:** Piano, Piano 2 (a grande sequência) e Percussão.
+- **25 estilos:** Piano, Piano 2 (a grande sequência), Percussão, Rock, Samba, Funk americano, Techno e mais.
+- **SalvaHelix Styler:** Uma DAW simples, faça o seu próprio estilo com um piano roll completo e um Channel Rack no estilo do Fruity Loops!
+- **Gerenciador de Estilos:** Ouça, oculte, importe e exporte estilos.
+- **Visualizador:** Barras, ondas, Geiss, MilkDrop e uma banda 3D. A banda 3D precisa do [midis2jam2](https://github.com/wyskoj/midis2jam2/releases) 2.2.0 ou mais novo instalado no seu PC.
 - **Sortear nome:** Sem ideia? Deixe ele inventar um.
 - **Instrumentos:** Ligue e desligue cada um, até com a música tocando!
 - **Reprodução:** Pause, mude o volume ou deixe a música repetindo.
@@ -27,6 +30,7 @@ Por enquanto ele é bem básico, mas eu pretendo atualizar mais no futuro com ma
 - **Gerar em lote:** Faça várias músicas de uma vez, com nomes aleatórios ou com a sua lista.
 - **Exportar loop:** Salve um trecho da música que repete sem falha, ótimo para jogos! Cada instrumento pode ter o próprio arquivo.
 - **Bancos de sons:** Coloque os seus arquivos `.sf2` na pasta `soundfonts` e escolha um em **Opções**.
+- **Ajuda:** Aperte `F1` e veja a ajuda do programa inteiro!
 - **Dois idiomas:** Português e inglês.
 
 ## Início Rápido
@@ -52,7 +56,9 @@ Você não precisa instalar o Java, o zip já vem com ele embutido!
 | `Ctrl+M` | Mixer de volume |
 | `Ctrl+G` | Gerar em lote |
 | `Ctrl+E` | Exportar loop |
-| `F1` | Sobre |
+| `Ctrl+T` | Gerenciador de Estilos |
+| `Ctrl+U` | Visualizador |
+| `F1` | Ajuda |
 
 ## Desenvolvimento
 

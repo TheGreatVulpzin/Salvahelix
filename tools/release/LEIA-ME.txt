@@ -8,7 +8,7 @@ Salvahelix composes a whole song from a name. It works without internet.
 2. Open Salvahelix.exe.
 
 You do not need to install Java. The same name with the same settings always makes the same song.
-Shortcuts: F5 Generate, F6 Random name, F7 Play or pause, F8 Stop, F9 Repeat, Ctrl+S Save, Ctrl+D Add to favorites, Ctrl+H History, Ctrl+M Volume mixer, Ctrl+G Batch Gen, Ctrl+E Export Loop, F1 About.
+Shortcuts: F5 Generate, F6 Random name, F7 Play or pause, F8 Stop, F9 Repeat, Ctrl+S Save, Ctrl+D Add to favorites, Ctrl+H History, Ctrl+M Volume mixer, Ctrl+G Batch Gen, Ctrl+E Export Loop, Ctrl+T Style Manager, Ctrl+U Visualizer, F1 Help.
 To use another sound bank, put the .sf2 file in the folder soundfonts and choose it in Options. The program makes this folder when it opens.
 To change the icons of the buttons, replace the .png files in app\icones.
 To change the help texts, edit the .txt files in app\help.
@@ -24,7 +24,7 @@ O Salvahelix compoe uma musica inteira a partir de um nome. Ele funciona sem int
 2. Abra Salvahelix.exe.
 
 Voce nao precisa instalar o Java. O mesmo nome com os mesmos ajustes sempre gera a mesma musica.
-Atalhos: F5 Gerar, F6 Sortear nome, F7 Tocar ou pausar, F8 Parar, F9 Repetir, Ctrl+S Salvar, Ctrl+D Adicionar aos favoritos, Ctrl+H Historico, Ctrl+M Mixer de volume, Ctrl+G Gerar em lote, Ctrl+E Exportar loop, F1 Sobre.
+Atalhos: F5 Gerar, F6 Sortear nome, F7 Tocar ou pausar, F8 Parar, F9 Repetir, Ctrl+S Salvar, Ctrl+D Adicionar aos favoritos, Ctrl+H Historico, Ctrl+M Mixer de volume, Ctrl+G Gerar em lote, Ctrl+E Exportar loop, Ctrl+T Gerenciador de Estilos, Ctrl+U Visualizador, F1 Ajuda.
 Para usar outro banco de sons, coloque o arquivo .sf2 na pasta soundfonts e escolha em Opcoes. O programa cria essa pasta ao abrir.
 Para trocar os icones dos botoes, substitua os .png da pasta app\icones.
 Para mudar os textos da ajuda, edite os .txt da pasta app\help.

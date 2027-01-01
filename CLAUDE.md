@@ -8,6 +8,7 @@ Gerador de músicas aleatórias para Windows, em Java/Swing, com visual de Windo
 - Repositório público no GitHub: `TheGreatVulpzin/Salvahelix`, licença GPL-3.
 - Versão 1.2 publicada em 28/12/2026: pausar, volume geral, repetir, histórico e favoritos, salvar em MP3, nome sorteado ao abrir.
 - Versão 1.3 publicada em 29/12/2026: volume por instrumento, gerar em lote, outro banco de sons, exportar loop (para jogos).
+- Versão 1.4 publicada em 01/01/2027: 25 estilos, Gerenciador de Estilos, SalvaHelix Styler, Visualizador, banda 3D e Ajuda.
 
 ## Compilar e abrir
 
@@ -35,6 +36,9 @@ Mesmo estilo do OpenSubRosa24. Uma tag anotada `vX.Y.Z` dispara `.github/workflo
 - `Win`: janelas de arquivo e de pasta do próprio Windows, com `java.lang.foreign` por reflexão (o código ainda compila no Java 17). Sem elas, `Win.OK` é false e vale a janela do Java.
 - `Banks`: lista de bancos de sons. Junta a pasta `soundfonts`, ao lado de `app/`, e os atalhos de `%APPDATA%/Salvahelix/soundfonts.txt`.
 - `Icons16`: ícones próprios da barra. `WinIcons`: lê `app/icones` e ícones do Windows do usuário.
+- `Styles`, `StyleDoc`, `StyleManager`: a lista, o arquivo e o gerenciador dos estilos. `Styler`, `StyleStart`, `Sounds`, `Chords`, `Preview`: o SalvaHelix Styler.
+- `Visual`: janela do Visualizador. `Scope` e `Gauge` (barras, ondas e VU), `Geiss`, `Milk` (projectM) e `Jam` (banda 3D, com o código em `tools/band`).
+- `Help`: janela da Ajuda. Os textos ficam em `app/help`.
 - `src/org/apache/log4j`: substituto mínimo do log4j 1.2, de propósito.
 
 ## Cuidados
@@ -49,6 +53,7 @@ Mesmo estilo do OpenSubRosa24. Uma tag anotada `vX.Y.Z` dispara `.github/workflo
 - Na Percussão, todos os instrumentos dividem o canal 10. Ali o volume muda a força das notas, e não o canal.
 - O sintetizador atrasa mensagens que caem no mesmo microssegundo. O `Loop` dá um instante próprio a cada mensagem. Sem isso, os instrumentos separados não somam igual à música.
 - O MP3 não serve para loop: o formato põe silêncio no começo e no fim.
+- A banda 3D lê os modelos do midis2jam2 2.2.0 ou mais novo, instalado pela pessoa. Os modelos não vão no repositório.
 - O exemplo Popcorn do SoundHelix ficou de fora por causa da melodia protegida.
 
 ## Preferências do Vulpzin neste projeto
@@ -57,6 +62,6 @@ Mesmo estilo do OpenSubRosa24. Uma tag anotada `vX.Y.Z` dispara `.github/workflo
 - Fidelidade ao Windows 98, com recursos prontos quando houver.
 - Barra de botões com ícones de 16x16 e texto embaixo. Sem contagem de instrumentos na barra de status. Ajustes só com "Automático" e "Manual".
 
-## Ideias para depois da 1.3 (nenhuma aprovada ainda)
+## Falta fazer depois da 1.4
 
-Editor de estilos (hoje a lista `Engine.STYLES` é fixa no código); estilos novos; botão de ajuda nas janelas.
+Tópico da Ajuda sobre o Visualizador.

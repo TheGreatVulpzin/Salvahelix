@@ -23,6 +23,7 @@ project does not cover these icons. These icons are from Chicago95 (GPL version
 3) and not from Microsoft: back, delete, duplicate, edit, eraser, export,
 forward, hide, import, new, open, pencil, redo, show and undo:
 https://github.com/grassmunk/Chicago95
+Repeat icon: GtkRadiant (GPL version 2)
 
 MP3: jump3r 1.0.5, a Java port of LAME, by the LAME project, Ken Handel, Vadym
 Vikulin and Hanns Holger Rutz (LGPL 2.1): https://codeberg.org/sciss/jump3r
