@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Adapted for Salvahelix from styles-soundhelix/musette.json, by Fabien Couprie (GPL version 3): https://github.com/FabienCouprie/attic -->
+<SoundHelix xmlns:xi="http://www.w3.org/2001/XInclude" version="0.9">
+  <salvahelix pt="Valsa francesa" en="French waltz" author="Fabien Couprie" min="16" max="400">
+    <part pt="Melodia" en="Melody" channel="1"/>
+    <part pt="Acompanhamento" en="Accompaniment" channel="3"/>
+    <part pt="Arpejo" en="Arpeggio" channel="4"/>
+    <part pt="Fundo" en="Pad" channel="5" volume="100"/>
+    <part pt="Baixo" en="Bass" channel="6"/>
+    <part pt="Bateria" en="Drums" channel="10" volume="100"/>
+  </salvahelix>
+  <xi:include href="../includes/Standard-SongNameEngine.xml" />
+  <structure>
+    <bars><random min="176" max="240" step="16"/></bars>
+    <beatsPerBar>3</beatsPerBar>
+    <ticksPerBeat>4</ticksPerBeat>
+    <maxVelocity>1000</maxVelocity>
+  </structure>
+  <harmonyEngine class="PatternHarmonyEngine">
+    <crossoverPitch>3</crossoverPitch>
+    <chordPattern>Am/3,E7/3,Am/6,+Dm/3,E7/3,Am/6</chordPattern>
+    <chordPattern>Am/6,Dm/3,E7/3</chordPattern>
+    <chordPattern>Am/3,0/3,E7/6</chordPattern>
+    <chordPattern>Am/3,Dm/3,G7/3,C/3,+F/3,Dm/3,E7/6</chordPattern>
+    <chordPattern>Am/6,1/3,E7/3,+Am/3,A7/3,Dm/6</chordPattern>
+    <chordPattern>Dm/3,E7/3,Am/3,2/3,+F/3,E7/3,Am/6</chordPattern>
+    <chordPattern>Am/3,1/3,E7/3,Am/3,+2/3,E7/3,Am/6</chordPattern>
+    <chordPattern>Am/6,E7/3,1/3</chordPattern>
+    <chordRandomTable>Dm,F</chordRandomTable>
+    <chordRandomTable>Dm,F,C</chordRandomTable>
+    <chordRandomTable>A7,G7,Dm</chordRandomTable>
+  </harmonyEngine>
+  <arrangementEngine class="SimpleArrangementEngine">
+    <constraintMode>greedy</constraintMode>
+    <maxIterations>1000</maxIterations>
+    <minActivityCount>3</minActivityCount>
+    <maxActivityCount>6</maxActivityCount>
+    <maxActivityChangeCount>3</maxActivityChangeCount>
+    <startActivityCounts>
+      <random list="1,2,3,4|1,2,3|2,3,4|2,3" />
+    </startActivityCounts>
+    <stopActivityCounts>
+      <random list="3,2|2,1|4,3,2|3,2,1" />
+    </stopActivityCounts>
+    <activityVector name="melodie">
+      <minActive>20</minActive>
+      <maxActive>50</maxActive>
+      <startAfterSection>4</startAfterSection>
+      <minSegmentLength>2</minSegmentLength>
+    </activityVector>
+    <activityVector name="accomp">
+      <minActive>30</minActive>
+      <maxActive>70</maxActive>
+      <minSegmentLength>2</minSegmentLength>
+    </activityVector>
+    <activityVector name="arpege">
+      <minActive>10</minActive>
+      <maxActive>30</maxActive>
+      <minSegmentLength>2</minSegmentLength>
+    </activityVector>
+    <activityVector name="nappe">
+      <minActive>10</minActive>
+      <maxActive>30</maxActive>
+      <minSegmentLength>2</minSegmentLength>
+    </activityVector>
+    <activityVector name="basse">
+      <minActive>50</minActive>
+      <maxActive>90</maxActive>
+      <startAfterSection>0</startAfterSection>
+      <minSegmentLength>2</minSegmentLength>
+    </activityVector>
+    <activityVector name="batterie">
+      <minActive>10</minActive>
+      <maxActive>30</maxActive>
+      <minSegmentLength>2</minSegmentLength>
+    </activityVector>
+    <track>
+      <instrument>melodie</instrument>
+      <transposition>12</transposition>
+      <velocity>613</velocity>
+      <sequenceEngine class="MelodySequenceEngine">
+        <melodies>1,2,2,3</melodies>
+        <minPitch>0</minPitch>
+        <maxPitch>12</maxPitch>
+        <pitchDistances>-2,-2,-1,-1,-1,-1,0,1,1,1,1,2,2</pitchDistances>
+        <patternEngine class="StringPatternEngine">
+          <string>#/2,+/2,+/2,#/2,+/2,+/2,#/4,+/4,+/4</string>
+          <string>#/3,+/1,+/2,#/2,+/4,#/6,+/2,+/4</string>
+          <string>#/1,+/1,+/1,+/1,#/1,+/1,+/1,+/1,#/2,+/2,+/2,#/2,+/2,+/2,#/4</string>
+        </patternEngine>
+      </sequenceEngine>
+      <activityVector>melodie</activityVector>
+    </track>
+    <track>
+      <instrument>accomp</instrument>
+      <transposition>0</transposition>
+      <velocity>957</velocity>
+      <sequenceEngine class="MultiPatternSequenceEngine">
+        <patternEngines>
+          <patternEngine class="StringPatternEngine">
+            <string>-/4,0/2:700,-/2,0/2:650,-/2</string>
+          </patternEngine>
+          <patternEngine class="StringPatternEngine">
+            <string>(-/4,0/2:700,-/2,0/2:650,-/2)+1</string>
+          </patternEngine>
+          <patternEngine class="StringPatternEngine">
+            <string>(-/4,0/2:700,-/2,0/2:650,-/2)+2</string>
+          </patternEngine>
+        </patternEngines>
+        <patternEngines>
+          <patternEngine class="StringPatternEngine">
+            <string>-/2,0/2:600,0/2:700,-/2,0/2:650,-/2</string>
+          </patternEngine>
+          <patternEngine class="StringPatternEngine">
+            <string>(-/2,0/2:600,0/2:700,-/2,0/2:650,-/2)+1</string>
+          </patternEngine>
+          <patternEngine class="StringPatternEngine">
+            <string>(-/2,0/2:600,0/2:700,-/2,0/2:650,-/2)+2</string>
+          </patternEngine>
+        </patternEngines>
+      </sequenceEngine>
+      <activityVector>accomp</activityVector>
+    </track>
+    <track>
+      <instrument>arpege</instrument>
+      <transposition>12</transposition>
+      <velocity>383</velocity>
+      <sequenceEngine class="ArpeggioSequenceEngine">
+        <obeyChordSections>true</obeyChordSections>
+        <patternEngines>
+          <patternEngine class="StringPatternEngine">
+            <string>0/2,1/2,2/2,3/2,2/2,1/2</string>
+          </patternEngine>
+        </patternEngines>
+        <patternEngines>
+          <patternEngine class="StringPatternEngine">
+            <string>0/3,2/1,1/2,3/2,2/4</string>
+          </patternEngine>
+        </patternEngines>
+        <patternEngines>
+          <patternEngine class="StringPatternEngine">
+            <string>0/1,1/1,2/1,3/1,4/1,3/1,2/1,1/1,0/1,1/1,2/1,1/1</string>
+          </patternEngine>
+        </patternEngines>
+      </sequenceEngine>
+      <activityVector>arpege</activityVector>
+    </track>
+    <track>
+      <instrument>nappe</instrument>
+      <transposition>0</transposition>
+      <velocity>265</velocity>
+      <sequenceEngine class="PadSequenceEngine">
+        <offsets>0,1,2</offsets>
+        <velocity>1000</velocity>
+      </sequenceEngine>
+      <activityVector>nappe</activityVector>
+    </track>
+    <track>
+      <instrument>basse</instrument>
+      <transposition>-12</transposition>
+      <velocity>891</velocity>
+      <sequenceEngine class="PatternSequenceEngine">
+        <patternEngine class="StringPatternEngine">
+          <string>0/4:900,-/8,2/4:850,-/8</string>
+          <string>0/4:900,-/4,2/4:700,2/4:850,-/8</string>
+        </patternEngine>
+      </sequenceEngine>
+      <activityVector>basse</activityVector>
+    </track>
+    <track>
+      <instrument>batterie</instrument>
+      <transposition>0</transposition>
+      <velocity>1000</velocity>
+      <sequenceEngine class="DrumSequenceEngine">
+        <pattern>
+          <pitch>36</pitch>
+          <patternEngine class="StringPatternEngine">
+            <string>0/4:600,-/8</string>
+          </patternEngine>
+        </pattern>
+        <pattern>
+          <pitch>38</pitch>
+          <patternEngine class="StringPatternEngine">
+            <string>-/4,0/4:400,0/4:400</string>
+          </patternEngine>
+        </pattern>
+        <pattern>
+          <pitch>42</pitch>
+          <patternEngine class="StringPatternEngine">
+            <string>-/4,0/2:300,0/2:250,0/4:300</string>
+          </patternEngine>
+        </pattern>
+      </sequenceEngine>
+      <activityVector>batterie</activityVector>
+      <activityVector>batterie</activityVector>
+      <activityVector>batterie</activityVector>
+    </track>
+  </arrangementEngine>
+  <player class="MidiPlayer">
+    <bpm>
+      <random min="160" max="200" type="normal" variance="8" />
+    </bpm>
+    <transposition>
+      <random min="65" max="69" />
+    </transposition>
+    <beforePlayWaitTicks>16</beforePlayWaitTicks>
+    <afterPlayWaitTicks>16</afterPlayWaitTicks>
+    <groove>100</groove>
+    <device name="device1" clockSynchronization="true">Gervill</device>
+    <map instrument="melodie" device="device1" channel="1" program="22" />
+    <map instrument="accomp" device="device1" channel="3" program="25" />
+    <map instrument="arpege" device="device1" channel="4" program="47" />
+    <map instrument="nappe" device="device1" channel="5" program="49" />
+    <map instrument="basse" device="device1" channel="6" program="44" />
+    <map instrument="batterie" device="device1" channel="10" program="41" />
+  </player>
+</SoundHelix>

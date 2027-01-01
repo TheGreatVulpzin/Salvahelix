@@ -1,0 +1,432 @@
+; Textos da ajuda em português. Edite no Bloco de Notas e salve: a Ajuda aberta se atualiza quando você volta para ela.
+;
+; = Nome                          abre um livro (um "=" sozinho: tópicos fora dos livros)
+; == Nome                         abre um livro dentro do livro de cima
+; # código | Título | palavras    abre um tópico (as palavras são as do Índice, separadas por ;)
+; 1. Texto                        passo numerado (o título ganha "Para ..." na página)
+; - Texto                         item com ponto
+; ! Texto                         observação
+; > código                        tópico relacionado
+; *Texto*                         negrito
+;
+; Não mude os códigos: o F1 de cada janela usa o código do tópico. O título pode mudar.
+; Um título com mais de 28 letras, mais ou menos, aparece cortado na árvore.
+
+=
+# bemvindo | Bem-vindo à Ajuda | ajuda, usar;F1
+Use a Ajuda para saber mais sobre o Salvahelix.
+- Clique na guia *Conteúdo* para ver os tópicos por assunto.
+- Clique na guia *Índice* para procurar uma palavra-chave.
+- Clique na guia *Pesquisar* para procurar qualquer palavra do texto.
+! Aperte F1 em uma janela do programa para ver a ajuda dela.
+> gerar
+> teclas
+
+= Introdução ao Salvahelix
+
+# oque | O que é o Salvahelix | nome da música;Salvahelix;SoundHelix
+O Salvahelix é um programa baseado no SoundHelix 0.9.
+Ele gera uma música completa a partir de um nome, por algoritmo, com geração aleatória restrita (CRG, de "constrained random generation"). O estilo define as regras, e o SoundHelix sorteia dentro dessas regras.
+O gerador tem estas etapas:
+- *Semente aleatória:* o programa calcula um número de 64 bits a partir do nome. Letras maiúsculas não mudam esse número.
+- *Estrutura:* a música tem compassos, tempos e ticks. O tick é a menor unidade de tempo.
+- *Harmonia:* o HarmonyEngine escolhe a sequência de acordes da música.
+- *Arranjo:* o ArrangementEngine escolhe os instrumentos que tocam em cada parte da música.
+- *Sequências:* um SequenceEngine por instrumento transforma os padrões e os acordes em notas.
+- *Som:* o sintetizador toca as notas MIDI com o banco de sons.
+Cada etapa tira os números aleatórios da semente.
+> partes
+> gerar
+
+# partes | Nome, estilo e ajustes | ajustes;estilo;nome da música
+O que cada parte faz:
+- *Nome:* cada nome gera uma música diferente.
+- *Estilo:* define os instrumentos, o ritmo e os acordes.
+- *Ajustes:* mudam o BPM, o tom e a duração.
+O mesmo nome, com o mesmo estilo e os mesmos ajustes, gera sempre a mesma música.
+> gerar
+> ajustar
+
+# gerar | Gerar uma música | gerar música;nome da música;sortear nome
+1. Em *Nome*, digite um nome ou clique em *Sortear nome*.
+2. Em *Estilo*, escolha um estilo.
+3. Clique em *Gerar*.
+4. Clique em *Tocar*.
+! Se você clicar em *Tocar* antes de gerar, o programa gera a música com os parâmetros da janela e toca.
+> ajustar
+> instrumentos
+> salvar
+
+# teclas | Teclas de atalho | atalhos;teclado, atalhos;teclas de atalho
+Na janela principal:
+- *F1:* abrir a Ajuda
+- *F5:* gerar a música
+- *F6:* sortear um nome
+- *F7:* tocar ou pausar
+- *F8:* parar
+- *F9:* repetir
+- *Ctrl+S:* salvar a música
+- *Ctrl+D:* adicionar aos favoritos
+- *Ctrl+H:* abrir o histórico
+- *Ctrl+M:* abrir o Mixer de volume
+- *Ctrl+G:* gerar em lote
+- *Ctrl+E:* exportar um loop
+- *Ctrl+T:* abrir o Gerenciador de Estilos
+- *Ctrl+Y:* abrir o SalvaHelix Styler
+! Os menus mostram as teclas das outras janelas.
+
+= Músicas
+
+# ajustar | Mudar BPM, tom e duração | Automático;BPM;duração;Manual;tom
+1. Em *Ajustes*, clique em *Manual*.
+2. Digite o BPM, de 40 a 240.
+3. Escolha o tom.
+4. Digite a duração. Em minutos, use a forma mm:ss (minutos e segundos). O Salvahelix avisa se o valor estiver fora do limite do estilo.
+5. Clique em *Gerar*.
+> gerar
+> opcoes
+
+# instrumentos | Ligar e desligar instrumentos | instrumentos, desligar
+Para ligar ou desligar o som de um instrumento, marque ou desmarque a caixa dele em *Instrumentos*.
+Você pode fazer isso com a música tocando.
+! Os arquivos salvos só têm os instrumentos marcados.
+> mixer
+
+# reproduzir | Tocar, pausar e repetir | mudo;pausar;repetir;tocar a música;volume geral
+1. Clique em *Tocar*. O botão muda para *Pausar*.
+2. Arraste o controle de *Reprodução* para ir a outro ponto da música.
+3. Clique em *Parar* para voltar ao começo.
+- Para repetir a música, clique em *Repetir* no menu *Música*.
+- Para mudar o volume, arraste o controle ao lado do alto-falante.
+- Para tirar o som, clique no alto-falante.
+! O volume geral não muda os arquivos salvos.
+> mixer
+
+# salvar | Salvar a música | MIDI;MP3;salvar a música;WAV
+1. Clique em *Salvar*.
+2. Escolha a pasta e digite o nome do arquivo.
+3. Em *Tipo*, escolha o tipo de arquivo.
+4. Clique em *Salvar*.
+Tipos de arquivo:
+- *WAV:* áudio sem compressão, para editar ou usar em jogos.
+- *MP3:* áudio comprimido, para ouvir e compartilhar.
+- *MIDI:* partitura da música, para mudar em outro programa DAW (Digital Audio Workstation).
+! O MP3 demora mais para salvar.
+> lote
+> loop
+
+# historico | Usar o histórico e os favoritos | favoritos;histórico
+O Salvahelix guarda as últimas 20 músicas que você gerou. Você pode ver todas em *Histórico e favoritos*, no menu *Histórico*!
+1. No menu *Histórico*, clique em *Histórico e favoritos*.
+2. Clique em uma música.
+3. Clique em *Tocar*.
+
+Para guardar uma música nos favoritos:
+1. No menu *Histórico*, clique em *Histórico e favoritos*.
+2. Clique em uma música.
+3. Clique em *Favoritar*.
+
+= Ferramentas
+
+# mixer | Usar o Mixer de volume | mixer de volume;volume dos instrumentos
+1. No menu *Ferramentas*, clique em *Mixer de volume*.
+2. Arraste o controle de volume do instrumento.
+- *Mudo* tira o som do instrumento.
+- *Restaurar volumes*, no menu *Opções* do mixer, volta aos valores normais.
+! O volume de cada instrumento também vale nos arquivos salvos.
+> instrumentos
+
+# lote | Gerar várias músicas | gerar em lote;lista de nomes
+1. No menu *Ferramentas*, clique em *Gerar em lote*.
+2. Clique em *Aleatórios* e digite a quantidade, ou clique em *Lista* e digite um nome por linha.
+3. Escolha a pasta e o tipo de arquivo.
+4. Clique em *Gerar*.
+! Todas as músicas usam o mesmo estilo e os mesmos ajustes da janela principal.
+> salvar
+
+# loop | Exportar um loop | exportar loop;jogos;loop
+Você pode gerar loops com o Salvahelix e usar em jogos ou em outras coisas!
+1. No menu *Ferramentas*, clique em *Exportar loop*.
+2. Escolha o que você quer exportar: só a música completa, um arquivo por instrumento ou os dois.
+3. Escolha a duração e o compasso do começo.
+4. Clique em *Ouvir* para testar o trecho.
+5. Clique em *Exportar*.
+! O programa já mostra um bom compasso de começo para o loop.
+> salvar
+
+= Opções
+
+# opcoes | Mudar as opções | ícone;idioma;opções;tamanho do programa;tom padrão
+1. Clique em *Opções*.
+2. Mude o que você quiser.
+3. Clique em *OK*.
+O que cada opção faz:
+- *Idioma do programa:* português ou inglês.
+- *Idioma dos nomes:* o idioma dos nomes que o programa sorteia. *Automático* usa o idioma do programa.
+- *Escrita do tom:* C, D, E ou Dó, Ré, Mi.
+- *Tom padrão:* o tom que já vem escolhido em *Manual*.
+- *Duração em:* minutos ou compassos.
+- *Tamanho:* aumenta o texto e os botões do programa.
+- *Ícone:* muda o ícone da janela.
+- *Banco de sons:* escolhe outro arquivo com o som dos instrumentos.
+> bancos
+
+# bancos | Usar outro banco de sons | banco de sons;SF2;soundfonts
+Você também pode carregar bancos de sons no programa! Um banco de sons é um arquivo com o som dos instrumentos.
+1. Clique em *Opções*.
+2. Em *Banco de sons*, clique em *Procurar*.
+3. Escolha um arquivo .sf2 ou .dls.
+4. Clique em *OK*.
+! A lista também mostra os arquivos da pasta *soundfonts*, na pasta principal do programa.
+! O Salvahelix não abre arquivos .sf3.
+> opcoes
+
+= Gerenciador de Estilos
+
+# gerenciador | Gerenciar e testar estilos | estilos, ouvir;ocultar estilos;lista de estilos
+O Gerenciador de Estilos mostra todos os estilos do programa.
+A lista mostra o nome, o BPM, o compasso e o autor de cada estilo. Para testar:
+1. Escolha um estilo.
+2. Clique em *Ouvir*. O programa gera uma música com esse estilo.
+3. Clique em *Parar* quando quiser.
+! Desmarque a caixa ao lado do nome para tirar o estilo da janela principal. O estilo não é excluído.
+> copias
+
+# copias | Duplicar e excluir estilos | duplicar estilo;editar estilo;excluir estilo
+Os estilos que vêm com o programa são bloqueados. Você não pode editar nem excluir esses estilos. Para editar um deles, faça uma cópia:
+1. Clique no estilo.
+2. Clique em *Duplicar*.
+3. Clique em *Editar*. A cópia abre no SalvaHelix Styler.
+- *Excluir* apaga o estilo escolhido. Não é possível desfazer.
+> styler
+> arquivos
+
+# arquivos | Importar e exportar estilos | exportar estilo;importar estilo;XML
+O Salvahelix lê arquivos XML do SoundHelix. Você pode importar e exportar!
+- *Exportar* salva o estilo escolhido em um arquivo .xml.
+- *Importar* carrega um arquivo .xml no Salvahelix.
+! O programa testa o estilo antes, para não carregar um arquivo .xml com defeito.
+> gerenciador
+
+= SalvaHelix Styler
+
+# usarstyler | Usar o SalvaHelix Styler | DAW;faixas do Styler;SalvaHelix Styler
+O SalvaHelix Styler é uma DAW (Digital Audio Workstation) simples para criar os seus próprios estilos. Cada faixa é um instrumento, e cada quadrado é um passo do ritmo.
+O que cada parte da faixa faz:
+- *Luz:* liga ou desliga o instrumento.
+- *Knob:* muda o volume.
+- *Nome:* abre as propriedades do instrumento.
+- *Passos:* definem quando o instrumento toca.
+Para adicionar um instrumento, clique no *+* da última faixa.
+> styler
+> passos
+> faixas
+
+# styler | Criar um estilo | criar estilo;SalvaHelix Styler
+Um estilo guarda os instrumentos, o ritmo e os acordes. O Salvahelix usa o estilo para gerar uma música diferente para cada nome.
+1. No menu *Ferramentas*, clique em *SalvaHelix Styler*.
+2. Escolha *Em branco* e clique em *Abrir*.
+3. Escolha o BPM e o compasso.
+4. Clique no *+* e escolha *Bateria*. Clique no nome para escolher a peça, como o bumbo.
+5. Ligue os passos em que a peça toca. Faça o mesmo com a caixa e o chimbal.
+6. Clique no *+* e escolha *Instrumento*. Escolha o som e as notas, como *Baixo* ou *Acorde*.
+7. Clique em *Acordes*, monte a sequência e clique em *OK*.
+8. Clique em *Ouvir* e ajuste o que quiser enquanto a música toca.
+9. Clique em *Salvar* e digite o nome e o autor.
+10. Na janela principal, escolha o seu estilo e clique em *Gerar*.
+! Para começar com algo pronto, escolha um modelo no passo 2.
+! Sem acordes, a música inteira usa um acorde só.
+! Os estilos que você salvou ficam na aba *Meus estilos*.
+> passos
+> faixas
+> acordes
+> ouvir
+
+# infoestilo | Mudar o nome e o autor | autor do estilo;nome do estilo;propriedades do estilo
+1. No menu *Arquivo*, clique em *Propriedades do estilo*.
+2. Digite o nome e o autor.
+3. Clique em *OK*.
+> styler
+
+# passos | Ligar e desligar passos | Automático;Contínuo;passos;ritmo
+Cada faixa é um instrumento, e cada quadrado é um passo. O instrumento só toca nos passos ligados.
+- Clique em um passo para ligar ou desligar. Quando você liga um passo, o instrumento toca.
+- Arraste para mudar vários passos de uma vez.
+- Use o botão direito para apagar.
+! Um ritmo curto se repete até o fim da faixa.
+Para mudar o tipo de ritmo, clique no instrumento com o botão direito:
+- *Passos:* você monta o seu ritmo.
+- *Automático:* o SoundHelix sorteia um ritmo para cada música.
+- *Contínuo:* cada nota dura o acorde inteiro. Mas a bateria não tem essa opção.
+> faixas
+
+# faixas | Adicionar instrumentos | bateria;excluir instrumento;instrumentos
+1. Clique no *+* da última faixa.
+2. Escolha *Instrumento* ou *Bateria*.
+Para excluir, clique na faixa com o botão direito e escolha *Excluir*.
+> propriedades
+> ordenar
+
+# ordenar | Duplicar e mover faixas | duplicar faixa;mover faixa;ordem das faixas
+- Para duplicar, clique na faixa com o botão direito e escolha *Duplicar*. Você pode mudar a cópia sem mudar a original.
+- Para mudar a ordem, arraste o nome da faixa para cima ou para baixo. A música continua igual.
+! Um estilo pode ter até 15 instrumentos, além da bateria. A cópia de uma peça da bateria usa um som parecido.
+> faixas
+
+# ajustes | Mudar BPM, compasso e swing | BPM;compasso;swing
+O programa sorteia o BPM de cada música entre os dois valores. Digite o mesmo valor nos dois campos para usar um BPM fixo.
+O compasso vale para o estilo inteiro.
+O *Swing* atrasa um passo sim, um passo não. Quanto maior o valor, maior o atraso.
+! O programa adapta os ritmos e os acordes ao novo compasso.
+> passos
+
+# ouvir | Ouvir e salvar o estilo | ouvir o estilo;salvar o estilo
+1. Clique em *Ouvir* ou aperte F7.
+2. Mude os passos enquanto a música toca para ouvir a diferença.
+3. Clique em *Parar* ou aperte F8.
+4. Clique em *Salvar*.
+! O *Ouvir* toca sempre a mesma música. Para ouvir outra, mude o nome nas opções do Styler.
+> opstyler
+> gerenciador
+
+# opstyler | Mudar as opções do Styler | janela de início;opções do Styler;repetir a música
+1. No menu *Editar*, clique em *Opções*.
+2. Mude o que você quiser.
+3. Clique em *OK*.
+O que cada opção faz:
+- *Nome:* toca sempre a música desse nome.
+- *Nome aleatório:* toca outra música a cada *Ouvir*.
+- *Desde o começo:* toca a introdução.
+- *Repetir:* toca sem parar.
+- *Som dos passos:* toca o instrumento quando você clica.
+- *Janela de início:* mostra os modelos ao abrir.
+> ouvir
+
+== Propriedades
+
+# propriedades | Mudar o som do instrumento | propriedades;som do instrumento;teclado
+1. No SalvaHelix Styler, clique no nome do instrumento.
+2. Escolha o som na lista.
+3. Clique no teclado para ouvir.
+4. Clique em *OK*.
+Clique em *Cancelar* para voltar ao que era.
+> botoes
+> notas
+
+# botoes | Usar os knobs | Gate;knobs;Pan;Presença;Velocity;volume
+Arraste o knob para cima ou para baixo. Um clique duplo volta ao valor normal.
+O que cada knob faz:
+- *Volume:* o nível do som.
+- *Pan:* a posição do som, da esquerda para a direita.
+- *Velocity:* a força das notas.
+- *Gate:* a duração de cada nota.
+- *Presença:* quanto o instrumento toca na música.
+> propriedades
+
+# notas | Escolher as notas e a oitava | notas do instrumento;oitava
+O campo *Notas* diz o que o instrumento toca em cada passo:
+- *Acorde:* as três notas do acorde.
+- *Baixo:* só a nota principal.
+- *Uma por vez:* as notas do acorde, em ordem.
+- *Sorteadas:* o programa gera uma melodia.
+O campo *Oitava* deixa o som mais grave ou mais agudo.
+Para ouvir uma nota, clique em uma tecla.
+A root do instrumento fica marcada em azul. Clique em outra tecla com o botão direito para mudar.
+! Se a root não for C, o instrumento pode desafinar dos outros.
+> propriedades
+
+== Acordes
+
+# usaracordes | Usar os Acordes | acordes;piano roll
+Use a janela Acordes para escolher os acordes do estilo. Os instrumentos usam as notas desses acordes.
+A grade é um piano roll. As notas graves ficam embaixo, e as agudas ficam em cima. O tempo vai da esquerda para a direita, e os números em cima são os compassos.
+Três notas na mesma coluna formam um acorde. O nome do acorde aparece em cima dele, como *Am*. Se faltam notas, aparece *1/3* ou *2/3*.
+> acordes
+> mover
+> tocar
+
+# acordes | Colocar notas e acordes | acordes;notas, colocar;piano roll
+1. Clique na seta ao lado de *Acorde* e escolha um tipo, como *Maior*.
+2. Clique na grade, no ponto onde o acorde começa.
+3. Para ouvir outras notas, arraste o acorde antes de soltar o botão do mouse.
+Para colocar um acorde sorteado, clique na seta ao lado de *Acorde* e escolha *Automático (?)*. O SoundHelix escolhe um acorde para cada música.
+Para colocar uma nota por vez, clique em *Nota*. Depois, ponha três notas na mesma coluna.
+> tocar
+> mover
+> cores
+
+# mover | Mover, esticar e apagar | apagar notas;esticar notas;mover notas
+- Arraste um acorde para mover.
+- Para mover uma nota só, clique em *Nota* e arraste a nota.
+- Arraste o acorde por cima do vizinho, e os dois trocam de lugar.
+- Arraste a borda para mudar o tamanho. O acorde vizinho também muda, e os acordes novos ficam com o mesmo tamanho.
+- Use a *Borracha* ou o botão direito para apagar.
+- Clique com o botão direito no nome do acorde, na régua, para apagar o acorde inteiro.
+> acordes
+
+# cores | Significado das cores | cores das notas;interrogação
+O que cada cor mostra:
+- *Azul-escuro:* o acorde está pronto.
+- *Azul-claro com "?":* o SoundHelix sorteia o acorde em cada música.
+- *Vermelho:* faltam notas. O acorde precisa de três.
+! Você não pode confirmar enquanto um acorde estiver incompleto.
+> acordes
+
+# sequencias | Usar várias sequências | sequências
+Cada aba é uma sequência de acordes. O programa sorteia uma delas para cada música.
+1. Clique na aba *+* para criar uma sequência.
+2. Clique duas vezes na aba para mudar o nome.
+Para duplicar ou excluir, clique na aba com o botão direito.
+> acordes
+
+# tocar | Ouvir os acordes | ouvir os acordes;setas do teclado;tocar os acordes
+Para ouvir um acorde:
+- Clique no acorde, no piano roll. O som dura enquanto você segura o botão do mouse.
+- Arraste o mouse pelos nomes dos acordes, na régua, para ouvir um depois do outro.
+- Aperte a seta para a esquerda ou para a direita para ir de acorde em acorde.
+Para ouvir a sequência inteira:
+1. Clique na régua dos compassos para escolher o começo.
+2. Clique em *Tocar* ou aperte a barra de espaço.
+Para repetir a sequência, clique em *Repetir* ou aperte F9.
+! A linha verde mostra o ponto da sequência. Você pode mudar as notas enquanto ela toca.
+> mover
+
+# zoom | Ampliar o piano roll | Exibir;zoom
+- Segure Ctrl e gire a roda do mouse.
+- No menu *Exibir*, clique em *Ampliar* ou *Reduzir*.
+- Aperte Ctrl+0 para voltar ao tamanho normal.
+> tocar
+
+# opacordes | Mudar as opções dos Acordes | cursor de reprodução;grade;opções dos Acordes;som das notas
+1. No menu *Editar*, clique em *Opções*.
+2. Mude o que você quiser.
+3. Clique em *OK*.
+O que cada opção faz:
+- *Instrumento:* escolhe o som que toca os acordes.
+- *Grade:* meio tempo, um tempo ou um compasso.
+- *Som das notas:* toca a nota quando você clica.
+- *Acompanhar o cursor de reprodução:* move a tela junto com a linha verde.
+! O instrumento dessa janela não muda os instrumentos do estilo.
+> acordes
+> tocar
+
+= Solução de problemas
+
+# semsom | A música não tem som | som, problemas
+- Veja se o alto-falante da janela principal está com o som desligado.
+- Aumente o volume geral e os volumes do *Mixer de volume*.
+- Marque pelo menos um instrumento.
+- Veja se as caixas de som ou os fones estão ligados e se o Windows tem som.
+! Mesmo sem som, você pode salvar a música em um arquivo.
+> reproduzir
+
+# naogera | A música não foi gerada | gerar música, problemas
+- Tente outro nome.
+- Em *Manual*, tente outra duração.
+- Se o estilo é seu, abra o estilo no SalvaHelix Styler e clique em *Ouvir* para testar.
+> ajustar
+
+# sumiu | Mostrar um estilo oculto | estilos, ocultos
+1. No menu *Ferramentas*, clique em *Gerenciador de Estilos*.
+2. Marque a caixa ao lado do nome do estilo.
+> gerenciador

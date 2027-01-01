@@ -49,21 +49,26 @@ final class Tools {
     private void mixer(Point at) {
         Engine.Style st = a.cur(); Mix m = a.mix(); int n = st.parts().size(), w = 8; int[] ws = new int[n + 1]; String[] ls = new String[n + 1];
         for (int i = 0; i <= n; i++) { ls[i] = wrap(i == 0 ? get("mixAll") : part(st.parts().get(i - 1))); int tw = 0; for (String l : ls[i].split("\n")) tw = Math.max(tw, width(l, false)); ws[i] = Math.max(62, tw + 14); w += ws[i]; }
-        int top = 44, h = 215, total = w;
+        boolean wide = n > 8; int top = 44, h = wide ? 233 : 215, all = w; if (wide) w = 8 + ws[0] + 540; int total = w; // com muitos instrumentos, o volume geral fica parado e os outros rolam
+        JPanel box = new JPanel(null); box.setBackground(FACE);
         // sem dono: a janela principal pode passar para a frente do mixer com um clique
         Dlg d = new Dlg(null, get("mixTitle"), w, h, true); d.setModalityType(Dialog.ModalityType.MODELESS); d.setIconImages(a.f.getIconImages()); mixerSize = S;
         Slider[] sl = new Slider[n + 1]; Chk[] mu = new Chk[n + 1]; boolean[] filling = {false};
         for (int i = 0, x = 4; i <= n; x += ws[i++]) {
-            int k = i, left = x; String full = i == 0 ? get("mixAll") : part(st.parts().get(i - 1));
-            put(d.p, new Lbl(ls[i]), x + 7, top, ws[i] - 8, 28); put(d.p, new Lbl("Volume:"), x + 7, top + 32, ws[i] - 8, 14);
-            sl[i] = put(d.p, new Slider(100, 100, true), x + (ws[i] - 42) / 2, top + 48, 42, 94); sl[i].getAccessibleContext().setAccessibleName("Volume: " + full);
-            mu[i] = put(d.p, new Chk(get(i == 0 ? "muteAll" : "mute")), x + 7, top + 146, ws[i] - 8, 17); mu[i].getAccessibleContext().setAccessibleName(get("mute") + ": " + full);
+            int k = i, left = wide && i > 0 ? x - 4 - ws[0] : x, ty = wide && i > 0 ? 0 : top; JComponent in = wide && i > 0 ? box : d.p; String full = i == 0 ? get("mixAll") : part(st.parts().get(i - 1));
+            put(in, new Lbl(ls[i]), left + 7, ty, ws[i] - 8, 28); put(in, new Lbl("Volume:"), left + 7, ty + 32, ws[i] - 8, 14);
+            sl[i] = put(in, new Slider(100, 100, true), left + (ws[i] - 42) / 2, ty + 48, 42, 94); sl[i].getAccessibleContext().setAccessibleName("Volume: " + full);
+            mu[i] = put(in, new Chk(get(i == 0 ? "muteAll" : "mute")), left + 7, ty + 146, ws[i] - 8, 17); mu[i].getAccessibleContext().setAccessibleName(get("mute") + ": " + full);
             sl[i].addChangeListener(e -> {
                 if (filling[0]) return; int v = sl[k].getValue();
                 if (k == 0) a.volume(v, !sl[k].getValueIsAdjusting()); else { m.vol()[k - 1] = v; a.mixed(!sl[k].getValueIsAdjusting()); }
             });
             mu[i].addActionListener(e -> { if (k == 0) a.silence(mu[0].isSelected()); else a.part(k - 1, !mu[k].isSelected()); });
-            if (i > 0) put(d.p, new JComponent() { @Override protected void paintComponent(Graphics g) { W98.rect(g, SHADOW, 0, 0, 1, getHeight() / S); W98.rect(g, Color.WHITE, 1, 0, 1, getHeight() / S); } }, left, top, 2, h - top - 8);
+            if (i > 0) put(in, new JComponent() { @Override protected void paintComponent(Graphics g) { W98.rect(g, SHADOW, 0, 0, 1, getHeight() / S); W98.rect(g, Color.WHITE, 1, 0, 1, getHeight() / S); } }, left, ty, 2, 163);
+        }
+        if (wide) {
+            box.setPreferredSize(new Dimension((all - 8 - ws[0]) * S, 163 * S)); JScrollPane sp = put(d.p, App.scroll(box, 20), 4 + ws[0], top, w - 8 - ws[0], 181); sp.setBorder(null); sp.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_NEVER); sp.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+            JScrollBar hb = sp.getHorizontalScrollBar(); hb.setUI(new App.Scroll()); hb.setPreferredSize(new Dimension(16, 16 * S)); hb.setUnitIncrement(30 * S); box.setBackground(FACE); sp.getViewport().setBackground(FACE);
         }
         put(d.p, new JComponent() { @Override protected void paintComponent(Graphics g) { W98.rect(g, SHADOW, 0, 0, total - 8, 1); W98.rect(g, Color.WHITE, 0, 1, total - 8, 1); } }, 4, 40, w - 8, 2);
         JMenuBar mb = new JMenuBar(); mb.setBorder(null); mb.setOpaque(false); mb.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
@@ -74,7 +79,7 @@ final class Tools {
             for (int i = 0; i < n; i++) { sl[i + 1].setValue(m.vol()[i]); mu[i + 1].setSelected(!m.on()[i]); }
             filling[0] = false; d.repaint();
         };
-        refresh.run(); key(d.p, "ctrl M", d::dispose); mixer = d;
+        refresh.run(); key(d.p, "ctrl M", d::dispose); d.help(a, "mixer"); mixer = d;
         d.addWindowListener(new WindowAdapter() { @Override public void windowClosed(WindowEvent e) { if (mixer == d) { mixer = null; refresh = () -> { }; } } });
         d.pack();
         if (at != null) d.setLocation(at); else { // ao lado da janela principal, no lado com mais espaco, sem sair da tela
@@ -92,7 +97,7 @@ final class Tools {
     void batch() {
         if (a.busy) return; Engine.Params q = a.params("-"); if (q == null) return;
         if (!a.mix().any()) { message(a.f, WARN, get("mPart"), false); return; }
-        Dlg d = new Dlg(a.f, get("batTitle"), 372, 284, true);
+        Dlg d = new Dlg(a.f, get("batTitle"), 372, 284, true).help(a, "lote");
         Group g = put(d.p, new Group(get("batNames")), 10, 26, 352, 158); ButtonGroup bg = new ButtonGroup();
         Rad draw = put(g, new Rad(get("batDraw"), bg), 11, 17, 84, 17), mine = put(g, new Rad(get("batList"), bg), 11, 42, 300, 17);
         Fld count = new Fld(App.cfg("lote", "10")); java.util.function.IntConsumer st = v -> count.setText("" + Math.max(1, Math.min(999, number(count, 1) + v)));
@@ -154,7 +159,7 @@ final class Tools {
             for (int i = 0; i < n && !s.stopped(); i++) {
                 Engine.Song song = null; String name = "";
                 for (int t = 0; song == null && t < (list == null ? 3 : 1) && !s.stopped(); t++) {
-                    if (list != null) name = list.get(i); else do name = Engine.randomName(pt); while (!used.add(name) && used.size() < 500);
+                    if (list != null) name = list.get(i); else do name = Engine.randomName(App.names()); while (!used.add(name) && used.size() < 500);
                     s.say(get("batStep", i + 1, n, name)); song = a.make(new Engine.Params(name, q.style(), q.manual(), q.bpm(), q.key(), q.bars()));
                 }
                 if (s.stopped()) break; if (song == null) { bad[0]++; continue; }
@@ -171,7 +176,7 @@ final class Tools {
 
     // ---------- exportar para jogos ----------
     void game() {
-        Engine.Song s = a.song; Mix m = a.mix().copy(); Engine.Style st = a.cur(); Dlg d = new Dlg(a.f, get("gameTitle"), 372, 279, true); List<Integer> lens = new ArrayList<>(List.of(0)); for (int b : new int[] {8, 16, 32, 64}) if (b < s.bars()) lens.add(b);
+        Engine.Song s = a.song; Mix m = a.mix().copy(); Engine.Style st = a.cur(); Dlg d = new Dlg(a.f, get("gameTitle"), 372, 279, true).help(a, "loop"); List<Integer> lens = new ArrayList<>(List.of(0)); for (int b : new int[] {8, 16, 32, 64}) if (b < s.bars()) lens.add(b);
         Group g = put(d.p, new Group(get("gameWhat")), 10, 26, 352, 74); Chk full = put(g, new Chk(get("gameFull")), 11, 15, 330, 17), each = put(g, new Chk(get("gameEach")), 11, 33, 330, 17), note = put(g, new Chk(get("gameNoteOn")), 11, 51, 330, 17); note.setSelected(App.cfg("jogo.leiame", "sim").equals("sim"));
         full.setSelected(!App.cfg("jogo.arquivos", "ambos").equals("partes")); each.setSelected(!App.cfg("jogo.arquivos", "ambos").equals("musica"));
         Group r = put(d.p, new Group(get("gameLoop")), 10, 106, 352, 74);
@@ -180,7 +185,7 @@ final class Tools {
         java.util.function.IntSupplier bars = () -> { int b = lens.get(len.getSelectedIndex()); return b == 0 ? s.bars() : b; }; java.util.function.IntSupplier last = () -> s.bars() - bars.getAsInt() + 1;
         Spin sp = put(r, new Spin(() -> from.setText("" + Math.min(last.getAsInt(), (number(from, 1) + 3) / 4 * 4 + 1)), () -> from.setText("" + Math.max(1, (number(from, 1) - 2) / 4 * 4 + 1))), 135, 47, 15, 17); put(r, from, 98, 45, 54, 21); r.setComponentZOrder(sp, 0);
         Status time = put(d.p, new Status(), 10, 217, 116, 19), count = put(d.p, new Status(), 128, 217, 116, 19), sizes = put(d.p, new Status(), 246, 217, 116, 19); boolean[] playing = {false}; Btn[] hear = new Btn[1];
-        Fld dir = new Fld(folder()); String sub = slug(s.params().name() + " " + (Lang.pt ? st.pt() : st.en()));
+        Fld dir = new Fld(folder()); String sub = slug(s.params().name() + " " + (st.name()));
         java.util.function.Supplier<Loop.Part> pick = () -> { int f = number(from, 0); return f < 1 || f > last.getAsInt() ? null : new Loop.Part(f - 1, bars.getAsInt()); };
         Runnable quiet = () -> { if (playing[0]) { playing[0] = false; a.stop(); } hear[0].raw = get("gameHear"); hear[0].setText(plain(get("gameHear"))); hear[0].repaint(); };
         Runnable show = () -> {
@@ -209,7 +214,7 @@ final class Tools {
     }
 
     void runGame(Engine.Song s, Mix m, Loop.Part p, boolean full, boolean each, boolean note, File out) {
-        Engine.Style st = Engine.STYLES.get(s.params().style()); List<String> names = new ArrayList<>(); for (Engine.Part x : st.parts()) names.add(slug(part(x))); String all = get("gameFile"), info = info(s, m, p, st, full, each, names); List<File> done = new ArrayList<>();
+        Engine.Style st = s.style(); List<String> names = new ArrayList<>(); for (Engine.Part x : st.parts()) names.add(slug(part(x))); String all = get("gameFile"), info = info(s, m, p, st, full, each, names); List<File> done = new ArrayList<>();
         run(get("gameTitle"), step -> {
             step.say(get("gameStep")); int n = full ? 1 : 0; if (each) for (boolean b : m.on()) if (b) n++; if (!room(out, Loop.size(s, p.bars(), n))) throw new IOException("pouco espaco em " + out);
             done.addAll(Loop.export(s, m, p, full, each, out, all, names, step::at, step::stopped)); if (note) Files.writeString(new File(out, get("gameNote")).toPath(), info.replace("\n", System.lineSeparator()));
@@ -218,7 +223,7 @@ final class Tools {
     /** O leia-me: dados da musica e lista de arquivos. */
     static String info(Engine.Song s, Mix m, Loop.Part p, Engine.Style st, boolean full, boolean each, List<String> names) {
         List<String[]> data = new ArrayList<>(), files = new ArrayList<>(); java.util.function.BiConsumer<String, String> add = (k, v) -> data.add(new String[] {plain(get(k)).replace(":", ""), v});
-        add.accept("style", Lang.pt ? st.pt() : st.en()); data.add(new String[] {"BPM", "" + s.bpm()}); if (st.hasKey()) add.accept("key", App.keys()[s.key()]); add.accept("length", App.time(p.bars() * s.seconds() / s.bars()) + " (" + p.bars() + " " + get("bars") + ")");
+        add.accept("style", st.name()); data.add(new String[] {"BPM", "" + s.bpm()}); if (st.hasKey()) add.accept("key", App.keys()[s.key()]); add.accept("length", App.time(p.bars() * s.seconds() / s.bars()) + " (" + p.bars() + " " + get("bars") + ")");
         if (full) files.add(new String[] {get("gameFile") + ".wav", get("gameFull")}); if (each) for (int i = 0; i < names.size(); i++) if (m.on()[i]) files.add(new String[] {names.get(i) + ".wav", part(st.parts().get(i))});
         StringBuilder r = new StringBuilder(s.params().name() + "\n" + "=".repeat(s.params().name().length()) + "\n\n"); int w = files.stream().mapToInt(f -> f[0].length()).max().orElse(0) + 3;
         for (String[] d : data) r.append(d[0]).append(".".repeat(12 - d[0].length())).append(": ").append(d[1]).append('\n');
@@ -234,8 +239,11 @@ final class Tools {
         void read() { if (read) return; read = true; File[] l = f.listFiles(x -> x.isDirectory() && !x.isHidden()); if (l == null) return; Arrays.sort(l, (x, y) -> x.getName().compareToIgnoreCase(y.getName())); for (File x : l) add(new Dir(x)); }
         String label() { return f.getName().isEmpty() ? f.getPath() : f.getName(); }
     }
-    /** A janela "Procurar pasta" do Windows 98. Devolve null se cancelar. */
-    static String pickFolder(Window o, String now) {
+    /** A escolha de pasta do Windows; onde ela nao existe, a do Windows 98 desenhada aqui. Devolve null se cancelar. */
+    static String pickFolder(Window o, String now) { return pickFolder(o, now, "dirWin"); }
+    /** O titulo da janela do Windows e o texto da chave. */
+    static String pickFolder(Window o, String now, String text) {
+        if (Win.OK) { File x = Win.folder(o, get(text), new File(now.trim())); return x == null ? null : x.getPath(); }
         Dlg d = new Dlg(o, get("dirTitle"), 300, 290, true); String[] res = {null}; var root = new javax.swing.tree.DefaultMutableTreeNode();
         for (File r : Optional.ofNullable(File.listRoots()).orElse(new File[0])) root.add(new Dir(r));
         var md = new javax.swing.tree.DefaultTreeModel(root); JTree t = new JTree(md); t.setRootVisible(false); t.setShowsRootHandles(true); t.setRowHeight(17 * S); t.setBackground(Color.WHITE); t.setBorder(BorderFactory.createEmptyBorder(2 * S, 2 * S, 2 * S, 2 * S)); t.setToggleClickCount(2);
@@ -256,7 +264,6 @@ final class Tools {
         sp.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED); hb.setUI(new App.Scroll()); hb.setPreferredSize(new Dimension(16, 16 * S)); hb.setUnitIncrement(17 * S);
         sp.setCorner(JScrollPane.LOWER_RIGHT_CORNER, new JComponent() { @Override protected void paintComponent(Graphics g) { W98.rect(g, FACE, 0, 0, 16, 16); } });
         Btn ok = put(d.p, new Btn(get("ok"), () -> { if (t.getLastSelectedPathComponent() instanceof Dir k) res[0] = k.f.getPath(); d.dispose(); }), 132, 257, 75, 23); put(d.p, new Btn(get("cancel"), d::dispose), 213, 257, 75, 23);
-        if (Win.OK) put(d.p, new Btn(get("browse"), () -> { File x = Win.folder(d, get("dirWin"), t.getLastSelectedPathComponent() instanceof Dir k ? k.f : new File(now.trim())); if (x != null) { res[0] = x.getPath(); d.dispose(); } }), 12, 257, 75, 23);
         SwingUtilities.invokeLater(() -> { Rectangle b = t.getPathBounds(path); if (b != null) { b.x = Math.max(0, b.x - 60 * S); b.width = 240 * S; b.y = Math.max(0, b.y - 60 * S); b.height = 140 * S; t.scrollRectToVisible(b); } });
         d.open(ok); return res[0];
     }

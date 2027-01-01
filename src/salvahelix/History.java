@@ -20,6 +20,12 @@ final class History {
         save(); return add;
     }
 
+    /** O estilo mudou de posicao; -1 se foi excluido. */
+    static void moved(int from, int to) {
+        for (List<Engine.Params> l : List.of(recent, favorites)) for (var it = l.listIterator(); it.hasNext(); ) { Engine.Params q = it.next(); if (q.style() != from) continue; if (to < 0) it.remove(); else it.set(new Engine.Params(q.name(), to, q.manual(), q.bpm(), q.key(), q.bars())); }
+        save();
+    }
+
     static void save() {
         App.CFG.stringPropertyNames().stream().filter(k -> k.matches("(historico|favorito)\\.\\d+")).forEach(App.CFG::remove);
         store("historico", recent); store("favorito", favorites); App.store();
@@ -27,7 +33,7 @@ final class History {
 
     static String title(Engine.Params q) {
         Engine.Style s = Engine.STYLES.get(q.style());
-        return q.name() + " - " + (Lang.pt ? s.pt() : s.en()) + (q.manual() ? " (" + q.bpm() + " BPM)" : "");
+        return q.name() + " - " + s.name() + (q.manual() ? " (" + q.bpm() + " BPM)" : "");
     }
 
     private static void store(String key, List<Engine.Params> l) {
@@ -41,8 +47,7 @@ final class History {
         List<Engine.Params> l = new ArrayList<>();
         for (int i = 0; App.CFG.getProperty(key + "." + i) != null; i++) try {
             String[] c = App.CFG.getProperty(key + "." + i).split("\\|", 6);
-            for (int k = 0; k < Engine.STYLES.size(); k++) if (Engine.STYLES.get(k).file().equals(c[0]))
-                l.add(new Engine.Params(c[5], k, Boolean.parseBoolean(c[1]), Integer.parseInt(c[2]), Integer.parseInt(c[3]), Integer.parseInt(c[4])));
+            int k = Styles.find(c[0]); if (k >= 0) l.add(new Engine.Params(c[5], k, Boolean.parseBoolean(c[1]), Integer.parseInt(c[2]), Integer.parseInt(c[3]), Integer.parseInt(c[4])));
         } catch (RuntimeException e) { /* linha estragada: pula */ }
         return l;
     }

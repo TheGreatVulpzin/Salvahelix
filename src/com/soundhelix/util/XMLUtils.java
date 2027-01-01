@@ -58,6 +58,17 @@ public final class XMLUtils {
      */
 
     public static Node getNode(String path, Node node) throws XPathExpressionException {
+        // Salvahelix: a plain child or attribute name needs no XPath, which is slow
+        if (isPlainName(path)) {
+            for (Node child = node.getFirstChild(); child != null; child = child.getNextSibling()) {
+                if (isElement(child, path)) {
+                    return child;
+                }
+            }
+
+            return null;
+        }
+
         return (Node) XPATH.get().evaluate(path, node, XPathConstants.NODE);
     }
 
@@ -73,7 +84,48 @@ public final class XMLUtils {
      */
 
     public static NodeList getNodeList(String path, Node node) throws XPathExpressionException {
+        if (isPlainName(path)) {
+            final List<Node> list = new ArrayList<Node>();
+
+            for (Node child = node.getFirstChild(); child != null; child = child.getNextSibling()) {
+                if (isElement(child, path)) {
+                    list.add(child);
+                }
+            }
+
+            return new NodeList() {
+                @Override
+                public Node item(int index) {
+                    return index >= 0 && index < list.size() ? list.get(index) : null;
+                }
+
+                @Override
+                public int getLength() {
+                    return list.size();
+                }
+            };
+        }
+
         return (NodeList) XPATH.get().evaluate(path, node, XPathConstants.NODESET);
+    }
+
+    private static boolean isPlainName(String path) {
+        for (int i = 0; i < path.length(); i++) {
+            if (!Character.isLetter(path.charAt(i))) {
+                return false;
+            }
+        }
+
+        return path.length() > 0;
+    }
+
+    private static boolean isElement(Node node, String name) {
+        return node.getNodeType() == Node.ELEMENT_NODE && node.getNamespaceURI() == null && name.equals(node.getNodeName());
+    }
+
+    /** Salvahelix: the value of an attribute, or an empty string like XPath returns. */
+    private static String attribute(String name, Node node) {
+        return ((org.w3c.dom.Element) node).getAttribute(name);
     }
 
     /**
@@ -137,35 +189,33 @@ public final class XMLUtils {
             return Integer.parseInt(node.getTextContent());
         } catch (RuntimeException e) {}
 
-        XPath xpath = XPATH.get();
-
         Node n = getFirstElementChild(node);
 
         if (n.getNodeName().equals("random")) {
             try {
-                String s = xpath.evaluate("@list", n);
+                String s = attribute("list", n);
 
                 if (StringUtils.isNotEmpty(s)) {
                     String[] str = s.split("\\|");
 
                     return Integer.parseInt(str[random.nextInt(str.length)]);
                 } else {
-                    int min = Integer.parseInt(xpath.evaluate("@min", n));
-                    int max = Integer.parseInt(xpath.evaluate("@max", n));
+                    int min = Integer.parseInt(attribute("min", n));
+                    int max = Integer.parseInt(attribute("max", n));
 
-                    String type = xpath.evaluate("@type", n);
+                    String type = attribute("type", n);
 
                     if (type == null || type.equals("") || type.equals("uniform")) {
                         int step = 1;
 
                         try {
-                            step = Integer.parseInt(xpath.evaluate("@step", n));
+                            step = Integer.parseInt(attribute("step", n));
                         } catch (NumberFormatException e) {}
 
                         return RandomUtils.getUniformInteger(random, min, max, step);
                     } else if (type.equals("normal")) {
                         double mean;
-                        String meanstr = xpath.evaluate("@mean", n);
+                        String meanstr = attribute("mean", n);
 
                         if (StringUtils.isNotEmpty(meanstr)) {
                             mean = Double.parseDouble(meanstr);
@@ -174,7 +224,7 @@ public final class XMLUtils {
                             mean = (min + max) / 2.0f;
                         }
 
-                        double variance = Double.parseDouble(xpath.evaluate("@variance", n));
+                        double variance = Double.parseDouble(attribute("variance", n));
 
                         return RandomUtils.getNormalInteger(random, min, max, mean, variance);
                     } else {
@@ -276,7 +326,7 @@ public final class XMLUtils {
 
         if (n.getNodeName().equals("random")) {
             try {
-                double prob = Double.parseDouble(XPATH.get().evaluate("@probability", n));
+                double prob = Double.parseDouble(attribute("probability", n));
                 return RandomUtils.getBoolean(random, prob / 100.0d);
             } catch (Exception e) {
                 throw new RuntimeException("Error parsing random attributes", e);
@@ -352,7 +402,7 @@ public final class XMLUtils {
 
         if (n.getNodeName().equals("random")) {
             try {
-                String s = XPATH.get().evaluate("@list", n);
+                String s = attribute("list", n);
 
                 if (s == null) {
                     throw new RuntimeException("Attribute \"list\" is undefined");
@@ -392,7 +442,7 @@ public final class XMLUtils {
 
         if (n.getNodeName().equals("random")) {
             try {
-                String s = XPATH.get().evaluate("@list", n);
+                String s = attribute("list", n);
 
                 if (s == null || s.equals("")) {
                     throw new RuntimeException("Attribute \"list\" is empty");
@@ -468,9 +518,7 @@ public final class XMLUtils {
             throw new IllegalArgumentException("Node is null");
         }
 
-        XPath xpath = XPATH.get();
-
-        String className = xpath.evaluate("@class", node);
+        String className = attribute("class", node);
 
         if (className == null) {
             throw new RuntimeException("Attribute \"class\" not defined");
@@ -494,9 +542,9 @@ public final class XMLUtils {
         long providedSeed = 0;
         int globalSalt = 0;
 
-        String seedString = xpath.evaluate("@seed", node);
-        String saltString = xpath.evaluate("@salt", node);
-        String globalSaltString = xpath.evaluate("@globalSalt", node);
+        String seedString = attribute("seed", node);
+        String saltString = attribute("salt", node);
+        String globalSaltString = attribute("globalSalt", node);
 
         int check = (StringUtils.isNotEmpty(seedString) ? 1 : 0) + (StringUtils.isNotEmpty(saltString) ? 1 : 0)
                 + (StringUtils.isNotEmpty(globalSaltString) ? 1 : 0);

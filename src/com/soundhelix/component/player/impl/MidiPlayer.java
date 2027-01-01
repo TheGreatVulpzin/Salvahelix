@@ -1949,6 +1949,11 @@ public class MidiPlayer extends AbstractPlayer {
 
     private void sendMidiMessage(javax.sound.midi.Track track, int tick, int channel, int status, int data1, int data2)
             throws InvalidMidiDataException {
+        // Salvahelix: uma nota fora do MIDI volta em oitavas, para a musica gerar com qualquer root
+        if (status == ShortMessage.NOTE_ON || status == ShortMessage.NOTE_OFF) {
+            while (data1 > 127) { data1 -= 12; }
+            while (data1 < 0) { data1 += 12; }
+        }
         ShortMessage sm = new ShortMessage();
         sm.setMessage(status, channel, data1, data2);
         track.add(new MidiEvent(sm, (long) tick + 1));

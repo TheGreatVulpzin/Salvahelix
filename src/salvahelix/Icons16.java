@@ -4,12 +4,13 @@ import java.awt.*;
 
 /** Icones proprios da barra de ferramentas: 16 x 16, nas 16 cores do Windows. */
 final class Icons16 {
-    static final int NEW = 0, PLAY = 1, STOP = 2, SAVE = 3, OPTIONS = 4, HELP = 5, PAUSE = 6, VOLUME = 7, MUTE = 8, FOLDER = 9, DRIVE = 10;
+    static final int NEW = 0, PLAY = 1, STOP = 2, SAVE = 3, OPTIONS = 4, HELP = 5, PAUSE = 6, VOLUME = 7, MUTE = 8, FOLDER = 9, DRIVE = 10,
+        FRESH = 11, OPEN = 12, EDIT = 13, COPY = 14, DELETE = 15, IMPORT = 16, EXPORT = 17, UNDO = 18, REDO = 19, PENCIL = 20, ERASER = 21, KEYS = 22, CHORD = 23, BOOK = 24, PAGE = 25, BACK = 26, NEXT = 27, HIDE = 28, SHOW = 29, REPEAT = 30; // estes so existem em app/icones
     private static final Color K = Color.BLACK, W = Color.WHITE, Y = Color.YELLOW, C = Color.CYAN, B = Color.BLUE, N = new Color(0x000080), G = new Color(0x00FF00), D = new Color(0x008000), S = new Color(0x808080), L = new Color(0xC0C0C0), T = new Color(0x008080);
     private static Graphics g; private static int ox, oy; private static boolean on; private static Color flat;
     private static void r(Color c, int x, int y, int w, int h) { if (!on && (c == W || c == L || c == Y || c == G || c == C)) return; W98.rect(g, on ? c : flat, ox + x, oy + y, w, h); }
 
-    private static final String[] FILE = {"gerar", "tocar", "parar", "salvar", "opcoes", "sobre", "pausar", "volume", "mudo", "pasta", "disco"};
+    private static final String[] FILE = {"gerar", "tocar", "parar", "salvar", "opcoes", "help", "pausar", "volume", "mudo", "pasta", "disco", "new", "open", "edit", "duplicate", "delete", "import", "export", "undo", "redo", "pencil", "eraser", "keyboard", "chord", "book", "topic", "back", "forward", "hide", "show", "repeat"};
     /** Desenha num quadro de 16 x 16. */
     static void paint(Graphics q, int k, int x, int y, boolean enabled) {
         java.awt.image.BufferedImage im = WinIcons.pack(FILE[k]);
@@ -20,7 +21,7 @@ final class Icons16 {
                 int c = im.getRGB(i, j); if (c >>> 24 > 127 && ((c >> 16 & 255) * 3 + (c >> 8 & 255) * 6 + (c & 255)) / 10 < 170) W98.rect(q, pass == 1 ? Color.WHITE : W98.SHADOW, x + i + pass, y + j + pass, 1, 1); }
             return;
         }
-
+        if (k > DRIVE) return;
         g = q; on = enabled; if (!on) { ox = x + 1; oy = y + 1; flat = Color.WHITE; draw(k); flat = W98.SHADOW; } ox = x; oy = y; draw(k);
     }
     private static void draw(int k) {

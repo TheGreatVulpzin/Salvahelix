@@ -18,24 +18,21 @@ import org.w3c.dom.Node;
 /** Gera musicas com o SoundHelix, separa por instrumento e exporta. */
 final class Engine {
     /** Um instrumento: rotulos e o que ele cobre (canal, ou notas da bateria). */
-    record Part(String pt, String en, int channel, Set<Integer> pitches) {}
-    record Style(String pt, String en, String file, boolean hasKey, int minBars, int maxBars, List<Part> parts) {}
+    record Part(String pt, String en, int channel, Set<Integer> pitches, int volume, int pan, int force, int gate) {
+        Part(String pt, String en, int channel, Set<Integer> pitches) { this(pt, en, channel, pitches, Styles.VOLUME, Styles.PAN, 100, Styles.GATE); }
+        boolean has(ShortMessage m) { return channel == m.getChannel() && (pitches.isEmpty() || pitches.contains(m.getData1())); }
+    }
+    /** O arquivo tambem identifica o estilo no historico. "off" sao os instrumentos que o autor desligou: nao tocam nem aparecem. */
+    record Style(String pt, String en, String file, boolean hasKey, int minBars, int maxBars, List<Part> parts, List<Part> off, String author, int bpmMin, int bpmMax, int beats, int ticks, int swing) {
+        Style(String pt, String en, String file, boolean hasKey, int minBars, int maxBars, List<Part> parts, List<Part> off, String author, int bpmMin, int bpmMax, int beats, int ticks) { this(pt, en, file, hasKey, minBars, maxBars, parts, off, author, bpmMin, bpmMax, beats, ticks, 0); }
+        String name() { return Lang.pt ? pt : en; }
+        /** O compasso escrito: 4/4, 3/4, 12/8. */
+        String meter() { return ticks % 3 == 0 && ticks % 4 != 0 ? beats * 3 + "/8" : beats + "/4"; }
+    }
     record Params(String name, int style, boolean manual, int bpm, int key, int bars) {}
-    record Song(Params params, Sequence seq, int bpm, int key, int bars, double seconds) {}
+    record Song(Params params, Style style, Sequence seq, int bpm, int key, int bars, double seconds) {}
 
-    private static Part p(String pt, String en, int ch, Integer... n) { return new Part(pt, en, ch - 1, Set.of(n)); }
-
-    static final List<Style> STYLES = List.of(
-        new Style("Piano", "Piano", "Piano.xml", true, 96, 192, List.of(
-            p("Melodia", "Melody", 3), p("Acompanhamento", "Accompaniment", 2), p("Arpejo", "Arpeggio", 1), p("Fundo", "Pad", 4),
-            p("Baixo", "Bass", 5), p("Baixo aleatório", "Random bass", 6), p("Bateria", "Drums", 10))),
-        new Style("Piano 2", "Piano 2", "Piano2.xml", true, 80, 200, List.of(
-            p("Melodia", "Melody", 3), p("Melodia 2", "Melody 2", 4), p("Acompanhamento", "Accompaniment", 2), p("Baixo", "Bass", 1))),
-        new Style("Percussão", "Percussion", "Percussion.xml", false, 32, 400, List.of(
-            p("Bumbo", "Bass drum", 10, 36), p("Caixa e palmas", "Snare and clap", 10, 38, 39),
-            p("Pratos", "Cymbals", 10, 42, 46, 49, 53), p("Tons", "Toms", 10, 41, 43, 45, 47, 48, 50),
-            p("Congas e timbales", "Congas and timbales", 10, 60, 61, 62, 63, 64, 65, 66),
-            p("Madeira", "Wood", 10, 75, 76, 77), p("Outros", "Others", 10))));
+    static final List<Style> STYLES = Styles.ALL;
 
     static File appDir() {
         try {
@@ -44,10 +41,10 @@ final class Engine {
         } catch (Exception e) { return new File("app"); }
     }
 
-    static Song generate(Params q) throws Exception {
-        Style st = STYLES.get(q.style);
-        File f = new File(appDir(), "examples/" + st.file);
-        String xml = Files.readString(f.toPath(), StandardCharsets.UTF_8);
+    static Song generate(Params q) throws Exception { Style st = STYLES.get(q.style); return generate(q, st, Files.readString(Styles.path(st.file).toPath(), StandardCharsets.UTF_8)); }
+    /** O XML pode ser de um estilo ainda nao salvo. */
+    static Song generate(Params q, Style st, String xml) throws Exception {
+        File f = new File(appDir(), "examples/estilo.xml"); // so a pasta importa: e dela que saem os includes
         if (q.manual) {
             xml = xml.replaceFirst("(?s)<bars>.*?</bars>", "<bars>" + q.bars + "</bars>");
             int i = xml.indexOf("<player");
@@ -60,7 +57,7 @@ final class Engine {
         Sequence raw = mp.renderSequence(c);
         int bpm = mp.getMilliBPM() / 1000, bars = c.getStructure().getBars();
         double sec = bars * c.getStructure().getBeatsPerBar() * 60.0 / bpm;
-        return new Song(q, split(raw, st), bpm, Math.floorMod(mp.getTransposition(), 12), bars, sec);
+        return new Song(q, st, swing(split(raw, st), st.swing), bpm, Math.floorMod(mp.getTransposition(), 12), bars, sec);
     }
 
     /** Uma trilha para os dados gerais e uma para cada instrumento, para poder ligar e desligar. */
@@ -71,12 +68,37 @@ final class Engine {
         long end = raw.getTickLength();
         for (Track t : raw.getTracks()) for (int i = 0; i < t.size(); i++) {
             MidiEvent e = t.get(i);
-            if (e.getMessage() instanceof ShortMessage m) out[partOf(st, m) + 1].add(new MidiEvent((MidiMessage) m.clone(), e.getTick()));
+            if (e.getMessage() instanceof ShortMessage m) { int k = partOf(st, m); if (k < 0 && st.off.stream().anyMatch(p -> p.has(m))) continue; out[k + 1].add(new MidiEvent((MidiMessage) m.clone(), e.getTick())); }
             else if (e.getMessage() instanceof MetaMessage m && m.getType() != 0x2F) out[0].add(new MidiEvent((MidiMessage) m.clone(), e.getTick()));
         }
-        for (Track t : out) t.get(t.size() - 1).setTick(Math.max(end, t.ticks()));
+        for (int i = 0; i < st.parts.size(); i++) shape(out[i + 1], st, i);
+        for (Track t : out) if (t.size() > 0) t.get(t.size() - 1).setTick(Math.max(end, t.ticks()));
         return s;
     }
+
+    /** O swing atrasa o segundo passo de cada par, ate um terco de passo. Sem ele, a musica passa sem mudar nada. O SoundHelix poe o passo 0 no tick 1. */
+    private static Sequence swing(Sequence s, int v) throws InvalidMidiDataException {
+        if (v == 0) return s; int F = 24; Sequence r = new Sequence(s.getDivisionType(), s.getResolution() * F);
+        for (Track t : s.getTracks()) { Track o = r.createTrack(); for (int i = 0; i < t.size(); i++) { MidiEvent e = t.get(i); long k = e.getTick(); if (e.getMessage() instanceof MetaMessage m && m.getType() == 0x2F) continue; o.add(new MidiEvent(e.getMessage(), k * F + (k > 0 && k % 2 == 0 ? Math.round(F * v / 300.0) : 0))); } }
+        return r;
+    }
+
+    /** Os botoes de Propriedades: volume e pan no canal, forca e tamanho nas notas. Um estilo sem ajustes passa sem mudar nada. */
+    private static void shape(Track t, Style st, int part) throws InvalidMidiDataException {
+        Part p = st.parts.get(part); boolean own = Mix.ownChannel(st, part); double force = p.force / 100.0 * (own ? 1 : p.volume / (double) Styles.VOLUME);
+        if (force != 1 || p.gate != Styles.GATE) {
+            Map<Integer, Deque<Long>> held = new HashMap<>(); List<MidiEvent> ev = new ArrayList<>(); for (int i = 0; i < t.size(); i++) ev.add(t.get(i));
+            for (MidiEvent e : ev) if (e.getMessage() instanceof ShortMessage m && (m.getCommand() == ShortMessage.NOTE_ON || m.getCommand() == ShortMessage.NOTE_OFF)) {
+                Deque<Long> on = held.computeIfAbsent(m.getData1(), k -> new ArrayDeque<>());
+                if (m.getCommand() == ShortMessage.NOTE_ON && m.getData2() > 0) { on.add(e.getTick()); m.setMessage(m.getStatus(), m.getData1(), Math.max(1, Math.min(127, (int) Math.round(m.getData2() * force)))); }
+                else if (!on.isEmpty() && p.gate < 100) { long a = on.poll(); t.remove(e); e.setTick(a + Math.max(1, (e.getTick() - a) * p.gate / 100)); t.add(e); }
+            }
+        }
+        if (own && p.volume != Styles.VOLUME) t.add(new MidiEvent(new ShortMessage(ShortMessage.CONTROL_CHANGE, p.channel, 7, volume(p.volume)), 0));
+        if (own && p.pan != Styles.PAN) t.add(new MidiEvent(new ShortMessage(ShortMessage.CONTROL_CHANGE, p.channel, 10, Math.round(p.pan * 1.27f)), 0));
+    }
+    /** O volume 78 e o normal do MIDI (100). Acima dele, sobra um pouco para aumentar. */
+    static int volume(int v) { return Math.min(127, Math.round(v * 100f / Styles.VOLUME)); }
 
     static int partOf(Style st, ShortMessage m) {
         int any = -1;
@@ -91,7 +113,7 @@ final class Engine {
 
     /** Copia so os instrumentos ligados, com o volume do mixer. */
     static Sequence filtered(Song song, Mix mix) throws Exception {
-        Sequence s = song.seq; Style st = STYLES.get(song.params.style);
+        Sequence s = song.seq; Style st = song.style;
         Sequence r = new Sequence(s.getDivisionType(), s.getResolution());
         Track[] ts = s.getTracks();
         for (int i = 0; i < ts.length; i++) {
@@ -139,6 +161,9 @@ final class Engine {
     }
     /** Bancos abertos, repartidos entre os sintetizadores: cada amostra fica uma vez so na memoria. */
     private static final List<Bank> OPEN = new ArrayList<>();
+    /** O que cada sintetizador ja tem, para nao carregar de novo. */
+    private record Loaded(List<Bank> banks, boolean[][] used, boolean any) {}
+    private static final Map<Object, Loaded> LOADED = new WeakHashMap<>();
 
     /** O Java le o arquivo byte por byte, direto do disco. O buffer evita a demora; um banco enorme fica no disco, para caber na memoria. */
     private static Soundbank open(File f) throws Exception {
@@ -158,11 +183,13 @@ final class Engine {
         }
         boolean any = banks; // as musicas de hoje so usam o banco 0
         try {
-            for (File f : l) {
-                Bank b = OPEN.stream().filter(x -> x.same(f)).findFirst().orElse(null); if (b == null) OPEN.add(b = new Bank(f, f.length(), f.lastModified(), open(f)));
+            List<Bank> now = new ArrayList<>(); for (File f : l) { Bank b = OPEN.stream().filter(x -> x.same(f)).findFirst().orElse(null); if (b == null) OPEN.add(b = new Bank(f, f.length(), f.lastModified(), open(f))); now.add(b); }
+            Loaded had = LOADED.remove(syn); if (had != null && had.banks.equals(now) && (had.any || !any)) { boolean[][] all = had.used; boolean more = false; for (int k = 0; k < 2; k++) for (int i = 0; i < 128; i++) if (all[k][i]) used[k][i] = false; else if (used[k][i]) more = all[k][i] = true; LOADED.put(syn, had); if (!more) return; }
+            else LOADED.put(syn, new Loaded(now, new boolean[][] {used[0].clone(), used[1].clone()}, any));
+            for (Bank b : now) {
                 syn.loadInstruments(b.sounds, Arrays.stream(b.sounds.getInstruments()).map(Instrument::getPatch).filter(p -> (any || p.getBank() == 0) && used[drums(p) ? 1 : 0][p.getProgram()]).toArray(Patch[]::new));
             }
-        } catch (OutOfMemoryError e) { OPEN.clear(); throw new IOException("banco grande demais: " + own, e); }
+        } catch (OutOfMemoryError e) { OPEN.clear(); LOADED.remove(syn); throw new IOException("banco grande demais: " + own, e); }
     }
     private static boolean drums(Patch p) { return p instanceof com.sun.media.sound.ModelPatch m && m.isPercussion(); }
 

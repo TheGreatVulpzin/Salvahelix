@@ -5,15 +5,47 @@ December 2026: https://www.soundhelix.com
 Main changes: pads follow the seed of the song, stuck notes at the end of the
 MIDI fixed, log4j and external commands removed.
 
+Styles (app/examples):
+Piano, Piano 2, Percussion, Guitar and Yoke come with SoundHelix, by Thomas
+Schürger (GPL version 3).
+The other 20 styles are from attic, by Fabien Couprie (GPL version 3), converted
+from JSON and adjusted: https://github.com/FabienCouprie/attic
+They are Ambient, Ballad, Blues, Bossa nova, Country, Electropop, Flamenco
+rumba, French waltz, Funk, House, March, Reggae, Rock, Salsa, Samba, Swing jazz,
+Tango, Techno, Trance and Waltz.
+
 Font: MS Sans Serif from the Wine project, by Huw D M Davies and Dmitry
 Timoshkov (LGPL 2.1), converted from the 13-pixel bitmaps: https://www.winehq.org
 The program that converts it is in res/fonte.py.
 
 Icons (app/icones): Windows 98 icons, by Microsoft. The GPL license of this
-project does not cover these icons.
+project does not cover these icons. These icons are from Chicago95 (GPL version
+3) and not from Microsoft: back, delete, duplicate, edit, eraser, export,
+forward, hide, import, new, open, pencil, redo, show and undo:
+https://github.com/grassmunk/Chicago95
 
 MP3: jump3r 1.0.5, a Java port of LAME, by the LAME project, Ken Handel, Vadym
 Vikulin and Hanns Holger Rutz (LGPL 2.1): https://codeberg.org/sciss/jump3r
 It is a separate file, app/lib/jump3r-1.0.5.jar, that you can replace.
+
+Visualizer:
+Geiss, by Ryan Geiss. The Java version is based on GeissOxide, by Nicolas
+Jalibert (Geiss.txt): https://github.com/nicoolaj/GeissOxide
+MilkDrop uses projectM 4.1.8, by the projectM team (LGPL 2.1):
+https://github.com/projectM-visualizer/projectm
+It is a separate file, app/visual/dll/libprojectM-4-4.dll, that you can
+replace. projectM-parts.txt, GLEW.txt, GCC-runtime.txt and winpthread.txt are
+the licenses of its parts.
+The MilkDrop presets and textures are from the projectM collections, by their
+authors. They have no written license.
+LWJGL 3.3.6 and GLFW connect Java to the graphics card (LWJGL.txt, GLFW.txt).
+The VU meters are drawings of Uher and Alpage meters, by Retired electrician
+on Wikimedia Commons (CC0), with changes.
+3D band: midis2jam2, by Jacob Wysko (GPL version 3) (models not included)
+https://github.com/wyskoj/midis2jam2
+Modified code: tools/band
+Original program: MIDIJam, by Scott Haag
+Libraries: jMonkeyEngine 3.9.0 (jMonkeyEngine.txt), Kotlin, kotlinx, kmidi,
+kaml, snakeyaml-engine-kmp, Okio and urlencoder (Apache-2.0.txt)
 
 Sounds: TimGM6mb, by Tim Brechbill (GPL version 2: TimGM6mb.txt and GPL-2.txt).

@@ -392,7 +392,7 @@ public class Pattern implements Iterable<PatternEntry> {
      * @return the expanded pattern strings
      */
 
-    private static String expand(String patternString) {
+    public static String expand(String patternString) {
         patternString = evaluateFunctions(patternString);
         patternString = expandPatternString(patternString);
         return patternString;

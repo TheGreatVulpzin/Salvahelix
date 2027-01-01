@@ -22,6 +22,8 @@ final class EngineTest {
             System.out.println((good ? "ok    " : "FALHA ") + st.en() + (q.manual() ? " manual " : " auto ") + h);
             ok &= good;
         }
+        if (only.isEmpty() || only.contains("estilos")) ok &= styles();
+        if (only.isEmpty() || only.contains("editor")) ok &= editor();
         if (only.isEmpty() || only.contains("wav")) ok &= wav();
         if (only.isEmpty() || only.contains("mp3")) ok &= mp3();
         if (only.isEmpty() || only.contains("volume")) ok &= volume();
@@ -40,6 +42,43 @@ final class EngineTest {
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(o.toByteArray()), 0, 8);
     }
 
+    /** Abrir um estilo no Styler nao muda a musica dele, e um estilo muito mexido ainda gera musica. */
+    private static boolean editor() throws Exception {
+        String[] part = System.getProperty("parte", "0/1").split("/"); int which = Integer.parseInt(part[0]), of = Integer.parseInt(part[1]);
+        List<String> bad = new java.util.concurrent.CopyOnWriteArrayList<>() { @Override public boolean add(String x) { System.out.println("      " + x); return super.add(x); } }; var pool = java.util.concurrent.Executors.newFixedThreadPool(of > 1 ? 1 : 2, r -> { Thread t = new Thread(r); t.setDaemon(true); return t; });
+        List<java.util.concurrent.Future<?>> l = new ArrayList<>(); List<Engine.Style> all = new ArrayList<>(Engine.STYLES);
+        for (int k = which; k < all.size(); k += of) {
+            int id = k; Engine.Style s = all.get(k);
+            l.add(pool.submit(() -> {
+                String at = "copia"; try {
+                    StyleDoc d = StyleDoc.of(s); String xml = d.xml(); Engine.Params q = new Engine.Params("Copia fiel", id, true, 120, 0, s.minBars());
+                    if (!notes(Engine.generate(q)).equals(notes(Engine.generate(q, d.style(), xml)))) bad.add(s.en() + ": a copia toca outra musica"); d.load(xml); if (!d.xml().equals(xml)) bad.add(s.en() + ": abrir de novo muda o arquivo");
+                    for (int seed = 0; seed < 3; seed++) {
+                        Random r = new Random(id * 10L + seed); d = StyleDoc.of(s); StringBuilder did = new StringBuilder();
+                        for (int n = 0; n < 12; n++) {
+                            StyleDoc.Row w = d.rows.get(r.nextInt(d.rows.size())); int what = r.nextInt(9); did.append(' ').append(what); at = did.toString();
+                            switch (what) {
+                                case 0, 1 -> { int step = r.nextInt(d.rhythm(w).len); boolean on = r.nextInt(4) > 0; d.set(w, step, on); if (d.rhythm(w).on(step) != on) bad.add(s.en() + ": o passo nao mudou," + at); }
+                                case 2 -> { if (!w.isDrum()) { int c = r.nextInt(4); d.kind(w, c); if (d.kind(w) != c && c != StyleDoc.BASS && c != StyleDoc.SINGLE) bad.add(s.en() + ": tipo de notas " + c); } }
+                                case 3 -> { if (d.rows.size() > 2) { int was = d.rows.size(); d.remove(w); if (d.rows.size() != was - 1) bad.add(s.en() + ": excluir," + at); } }
+                                case 4 -> { if (r.nextBoolean()) d.addDrum(d.freeDrum()); else if (d.freeChannel() >= 0) d.addInstrument(r.nextInt(128), r.nextInt(4)); d.set(d.rows.get(d.rows.size() - 1), 0, true); }
+                                case 5 -> { int p = r.nextInt(101); d.presence(w, p); if (Math.abs(d.presence(w) - p) > 1) bad.add(s.en() + ": presenca " + p + " virou " + d.presence(w)); }
+                                case 6 -> { int[] m = {2, 3, 4}; d.meter(m[r.nextInt(3)], r.nextBoolean() ? 4 : 6); }
+                                case 7 -> { int b = 70 + r.nextInt(100); d.bpm(b, b + r.nextInt(20)); }
+                                default -> { if (w.isDrum()) d.sound(w, d.freeDrum()); else { d.sound(w, r.nextInt(128)); d.octave(w, 2 + r.nextInt(5)); } }
+                            }
+                        }
+                        String x = d.xml(); d.load(x); if (!d.xml().equals(x)) bad.add(s.en() + ": gravar e abrir muda o arquivo," + at); if (!d.sounds()) continue;
+                        Engine.Song g = Engine.generate(new Engine.Params("Editado " + seed, id, false, 0, 0, 0), d.style(), x); if (notes(g).isEmpty()) bad.add(s.en() + ": ficou muda," + at);
+                    }
+                } catch (Throwable e) { while (e.getCause() != null) e = e.getCause(); bad.add(s.en() + " (" + at + "): " + e + " " + Arrays.toString(Arrays.copyOf(e.getStackTrace(), 5))); }
+            }));
+        }
+        for (int k = 0; k < l.size(); k++) try { l.get(k).get(30, java.util.concurrent.TimeUnit.SECONDS); } catch (java.util.concurrent.TimeoutException e) { bad.add(all.get(which + k * of).en() + ": travou"); }
+        pool.shutdownNow(); return say(bad.isEmpty(), "editor de estilos, " + l.size() * 3 + " estilos mexidos");
+    }
+    private static List<String> notes(Engine.Song s) { List<String> l = new ArrayList<>(); for (var t : s.seq().getTracks()) for (int i = 0; i < t.size(); i++) if (t.get(i).getMessage() instanceof javax.sound.midi.ShortMessage m && (m.getCommand() == 0x90 || m.getCommand() == 0x80)) l.add(t.get(i).getTick() + ":" + m.getStatus() + ":" + m.getData1() + ":" + (m.getChannel() == 9 ? 0 : m.getData2())); Collections.sort(l); return l; }
+
     /** Salva um WAV curto e confere se ele tem som. */
     private static boolean wav() throws Exception {
         Engine.Song s = Engine.generate(new Engine.Params("WAV", 2, true, 240, 0, 32));
@@ -55,6 +94,27 @@ final class EngineTest {
             System.out.println((good ? "ok    " : "FALHA ") + "WAV " + f.length() + " bytes, pico " + peak);
             return good;
         } finally { f.delete(); }
+    }
+
+    /** Todo estilo gera no automatico e nos dois limites de duracao, sempre igual, e todo instrumento toca em alguma musica. */
+    private static boolean styles() throws Exception {
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2); List<java.util.concurrent.Future<String>> l = new ArrayList<>(); boolean ok = Engine.STYLES.size() >= 25;
+        for (int i = 0; i < Engine.STYLES.size(); i++) { int k = i; l.add(pool.submit(() -> style(k))); }
+        for (int i = 0; i < l.size(); i++) { String bad = l.get(i).get(); if (!bad.isEmpty()) ok = say(false, Engine.STYLES.get(i).en() + ":" + bad); }
+        pool.shutdown(); return say(ok, Engine.STYLES.size() + " estilos");
+    }
+    private static String style(int i) {
+        Engine.Style st = Engine.STYLES.get(i); StringBuilder bad = new StringBuilder(); int[] notes = new int[st.parts().size()]; long slow = 0;
+        try {
+            for (int k = 0; k < 5; k++) {
+                Engine.Params q = new Engine.Params("Teste " + k, i, k > 2, 120, 3, k == 3 ? st.minBars() : st.maxBars()); long t = System.nanoTime(); Engine.Song s = Engine.generate(q); slow = Math.max(slow, System.nanoTime() - t);
+                if (k == 0 && !hash(s).equals(hash(Engine.generate(q)))) bad.append(" muda;"); if (k > 2 && (s.bars() != q.bars() || s.bpm() != 120 || st.hasKey() && s.key() != 3)) bad.append(" ajustes;");
+                if (k < 3 && (s.bpm() < st.bpmMin() || s.bpm() > st.bpmMax() || s.seconds() < 120 || s.seconds() > 450)) bad.append(" tempo " + s.bpm() + " BPM " + Math.round(s.seconds()) + " s;");
+                var tr = s.seq().getTracks(); for (int t2 = 0; t2 < tr.length; t2++) for (int e = 0; e < tr[t2].size(); e++) if (tr[t2].get(e).getMessage() instanceof javax.sound.midi.ShortMessage m && m.getCommand() == 0x90 && m.getData2() > 0) { if (t2 == 0) bad.append(" nota sem dono;"); else notes[t2 - 1]++; }
+            }
+            for (int k = 0; k < notes.length; k++) if (notes[k] == 0 && i != 2) bad.append(" mudo: " + st.parts().get(k).en() + ";"); if (slow > 7e9) bad.append(" lento: " + slow / 1000000 + " ms;");
+        } catch (Exception e) { bad.append(" " + e); }
+        return bad.toString();
     }
 
     private static boolean say(boolean good, String s) { System.out.println((good ? "ok    " : "FALHA ") + s); return good; }

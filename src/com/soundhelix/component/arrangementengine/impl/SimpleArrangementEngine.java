@@ -784,6 +784,11 @@ public class SimpleArrangementEngine extends AbstractArrangementEngine {
                 // update states and check constraints
 
                 for (int i = 0; i < vectors; i++) {
+                    // Salvahelix: a try that is already worse than the best one cannot win, and no random numbers are drawn here
+                    if (error > minError) {
+                        break;
+                    }
+
                     ActivityVectorState state = states[i];
 
                     state.segmentLength++;

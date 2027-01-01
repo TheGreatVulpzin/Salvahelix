@@ -28,8 +28,10 @@ record Mix(boolean[] on, int[] vol) {
     static final class Live implements Receiver {
         private final Receiver to; private Engine.Style st; private Mix mix; private final int[] raw = new int[16];
         Live(Receiver r) { to = r; }
-        synchronized void song(Engine.Style s, Mix m) { st = s; mix = m; Arrays.fill(raw, 100); for (int c = 0; c < 16; c++) channel(c); }
+        synchronized void song(Engine.Style s, Mix m) { st = s; mix = m; Arrays.fill(raw, 100); for (int c = 0; c < 16; c++) { channel(c); center(c); } }
         synchronized void changed() { if (st != null) for (int i = 0; i < st.parts().size(); i++) if (ownChannel(st, i)) channel(st.parts().get(i).channel()); }
+        /** O pan da musica anterior nao pode ficar no canal. */
+        private void center(int c) { try { to.send(new ShortMessage(ShortMessage.CONTROL_CHANGE, c, 10, 64), -1); } catch (InvalidMidiDataException e) { throw new IllegalStateException(e); } }
         private void channel(int c) {
             try {
                 ShortMessage m = new ShortMessage(ShortMessage.CONTROL_CHANGE, c, 7, raw[c]); int p = Engine.partOf(st, m);

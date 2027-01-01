@@ -11,6 +11,7 @@ You do not need to install Java. The same name with the same settings always mak
 Shortcuts: F5 Generate, F6 Random name, F7 Play or pause, F8 Stop, F9 Repeat, Ctrl+S Save, Ctrl+D Add to favorites, Ctrl+H History, Ctrl+M Volume mixer, Ctrl+G Batch Gen, Ctrl+E Export Loop, F1 About.
 To use another sound bank, put the .sf2 file in the folder soundfonts and choose it in Options. The program makes this folder when it opens.
 To change the icons of the buttons, replace the .png files in app\icones.
+To change the help texts, edit the .txt files in app\help.
 Verify the download: Get-FileHash .\Salvahelix-vVERSION.zip -Algorithm SHA256
 It must be the same as the line in the .sha256 file of the release.
 Source code: https://github.com/TheGreatVulpzin/Salvahelix
@@ -26,6 +27,7 @@ Voce nao precisa instalar o Java. O mesmo nome com os mesmos ajustes sempre gera
 Atalhos: F5 Gerar, F6 Sortear nome, F7 Tocar ou pausar, F8 Parar, F9 Repetir, Ctrl+S Salvar, Ctrl+D Adicionar aos favoritos, Ctrl+H Historico, Ctrl+M Mixer de volume, Ctrl+G Gerar em lote, Ctrl+E Exportar loop, F1 Sobre.
 Para usar outro banco de sons, coloque o arquivo .sf2 na pasta soundfonts e escolha em Opcoes. O programa cria essa pasta ao abrir.
 Para trocar os icones dos botoes, substitua os .png da pasta app\icones.
+Para mudar os textos da ajuda, edite os .txt da pasta app\help.
 Confira o download: Get-FileHash .\Salvahelix-vVERSION.zip -Algorithm SHA256
 O resultado deve ser igual a linha do arquivo .sha256 da release.
 Codigo-fonte: https://github.com/TheGreatVulpzin/Salvahelix

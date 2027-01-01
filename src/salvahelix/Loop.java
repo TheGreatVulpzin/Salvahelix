@@ -48,7 +48,7 @@ final class Loop {
      */
     private static List<Ev> events(Engine.Song s, Mix mix, Part p) throws Exception {
         long a = Math.round(p.from * barTicks(s)), b = Math.round((p.from + p.bars) * barTicks(s)); double us = 60e6 / s.bpm() / s.seq().getResolution();
-        Engine.Style st = Engine.STYLES.get(s.params().style()); int n = st.parts().size(); Track[] ts = s.seq().getTracks(); List<Ev> all = new ArrayList<>();
+        Engine.Style st = s.style(); int n = st.parts().size(); Track[] ts = s.seq().getTracks(); List<Ev> all = new ArrayList<>();
         for (int t = 0; t < ts.length; t++) {
             Map<Integer, ShortMessage> state = new LinkedHashMap<>(); int[] held = new int[16 * 128]; List<Ev> r = new ArrayList<>();
             if (t > 0) { ShortMessage v = new ShortMessage(ShortMessage.CONTROL_CHANGE, st.parts().get(t - 1).channel(), 7, 100); state.put(v.getStatus() << 8 | 7, v); }

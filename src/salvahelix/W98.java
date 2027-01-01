@@ -3,6 +3,7 @@ package salvahelix;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.border.AbstractBorder;
 import javax.swing.plaf.basic.*;
@@ -18,7 +19,9 @@ final class W98 {
             bld = Font.createFont(Font.TRUETYPE_FONT, W98.class.getResourceAsStream("/bold.ttf"));
         } catch (Exception e) { throw new RuntimeException(e); }
     }
-    static Font font(boolean bold) { return (bold ? bld : reg).deriveFont(13f * S); }
+    private static final Font[] FONT = new Font[2]; private static final FontMetrics[] METRIC = new FontMetrics[2]; private static int size;
+    /** Guarda a fonte do tamanho atual: criar uma por texto deixava as janelas lentas. */
+    static Font font(boolean bold) { if (size != S) { size = S; for (int i = 0; i < 2; i++) { FONT[i] = (i == 1 ? bld : reg).deriveFont(13f * S); METRIC[i] = new Canvas().getFontMetrics(FONT[i]); } } return FONT[bold ? 1 : 0]; }
 
     static void rect(Graphics g, Color c, int x, int y, int w, int h) { g.setColor(c); g.fillRect(x * S, y * S, w * S, h * S); }
     /** Borda de um pixel: cima/esquerda e baixo/direita. */
@@ -34,7 +37,7 @@ final class W98 {
     private static final char AMP = '\uE000';
     static String esc(String s) { return s.replace('&', AMP); }
     static int mnemonic(String s) { int i = s.indexOf('&'); return i < 0 ? 0 : Character.toUpperCase(s.charAt(i + 1)); }
-    static int width(String s, boolean bold) { return (new Canvas().getFontMetrics(font(bold)).stringWidth(plain(s)) + S - 1) / S; }
+    static int width(String s, boolean bold) { font(bold); return (METRIC[bold ? 1 : 0].stringWidth(plain(s)) + S - 1) / S; }
     static void text(Graphics g, String s, int x, int base, boolean bold, Color c) {
         Graphics2D q = (Graphics2D) g;
         q.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
@@ -55,7 +58,96 @@ final class W98 {
     static void arrow(Graphics g, int x, int y, Color c) { for (int i = 0; i < 4; i++) rect(g, c, x + i, y + i, 7 - 2 * i, 1); }
 
     /** Coloca uma peca na posicao, em pixels da epoca. */
-    static <T extends JComponent> T put(Container p, T c, int x, int y, int w, int h) { c.setBounds(x * S, y * S, w * S, h * S); p.add(c); return c; }
+    static <T extends JComponent> T put(Container p, T c, int x, int y, int w, int h) { place(c, x, y, w, h); p.add(c); return c; }
+    /** Muda a posicao de base de uma peca. Se a janela esta maior, a peca se ajusta de novo. */
+    static void place(JComponent c, int x, int y, int w, int h) { c.putClientProperty("base", null); c.setBounds(x * S, y * S, w * S, h * S); c.revalidate(); }
+
+    /** O que a peca faz quando a janela cresce: anda para a direita, fica mais larga, desce ou fica mais alta. */
+    static final int GO = 1, WIDE = 2, DOWN = 4, TALL = 8;
+    static <T extends JComponent> T stick(T c, int how) { c.putClientProperty("stick", how); return c; }
+    /** Ajusta as pecas marcadas com "stick". As outras ficam onde estao. */
+    static final class Stick implements LayoutManager {
+        private final int w, h; Stick(int cw, int ch) { w = cw; h = ch; }
+        @Override public void layoutContainer(Container p) {
+            int dx = (p.getWidth() / S - w) * S, dy = (p.getHeight() / S - h) * S;
+            for (Component k : p.getComponents()) if (k instanceof JComponent c && c.getClientProperty("stick") instanceof Integer how) {
+                if (!(c.getClientProperty("base") instanceof Rectangle)) c.putClientProperty("base", c.getBounds()); Rectangle b = (Rectangle) c.getClientProperty("base");
+                c.setBounds(b.x + ((how & GO) != 0 ? dx : 0), b.y + ((how & DOWN) != 0 ? dy : 0), b.width + ((how & WIDE) != 0 ? dx : 0), b.height + ((how & TALL) != 0 ? dy : 0));
+            }
+        }
+        @Override public Dimension preferredLayoutSize(Container p) { return new Dimension(w * S, h * S); }
+        @Override public Dimension minimumLayoutSize(Container p) { return preferredLayoutSize(p); }
+        @Override public void addLayoutComponent(String n, Component c) {} @Override public void removeLayoutComponent(Component c) {}
+    }
+
+    /** Faz uma janela mudar de tamanho: pelas bordas, pelo canto e pelo botao Maximizar. O tamanho fica guardado em "janela.nome". */
+    static final class Sizer extends MouseAdapter {
+        private final Window win; private final String key; private JPanel p; private Title title; private int cw, ch, more, taller, side; private Point from; private Rectangle was, normal; private JComponent grip;
+        Sizer(Window w, String name) { win = w; key = "janela." + name; String[] v = App.cfg(key, "0,0").split(","); try { more = Math.max(0, Integer.parseInt(v[0])); taller = Math.max(0, Integer.parseInt(v[1])); } catch (RuntimeException e) { more = taller = 0; } }
+        boolean full() { return normal != null; }
+        private Rectangle area() { GraphicsConfiguration c = win.getGraphicsConfiguration(); Rectangle r = new Rectangle(c.getBounds()); Insets i = Toolkit.getDefaultToolkit().getScreenInsets(c); r.x += i.left; r.y += i.top; r.width -= i.left + i.right; r.height -= i.top + i.bottom; return r; }
+        /** Chamar com o conteudo pronto, antes do pack. */
+        Sizer on(JPanel panel, int w, int h) {
+            p = panel; cw = w; ch = h; p.setLayout(new Stick(w, h)); for (Component c : p.getComponents()) if (c instanceof Title t) { title = t; t.sizer(this); }
+            Rectangle a = area(); more = Math.max(0, Math.min(more, a.width / S - w)); taller = Math.max(0, Math.min(taller, a.height / S - h)); p.setPreferredSize(new Dimension((w + more) * S, (h + taller) * S)); p.addMouseListener(this); p.addMouseMotionListener(this);
+            grip = put(p, new JComponent() {
+                @Override public boolean contains(int x, int y) { return x + y >= 11 * S && x < getWidth() && y < getHeight(); }
+                @Override protected void paintComponent(Graphics g) { for (int k = 0; k < 12; k += 4) for (int i = k; i < 12; i++) { rect(g, Color.WHITE, i, 11 + k - i, 1, 1); if (i > k) rect(g, SHADOW, i, 12 + k - i, 1, 1); if (i > k + 1) rect(g, SHADOW, i, 13 + k - i, 1, 1); } }
+            }, w - 15, h - 15, 12, 12); stick(grip, GO | DOWN); grip.setCursor(Cursor.getPredefinedCursor(Cursor.SE_RESIZE_CURSOR)); p.setComponentZOrder(grip, 0); grip.setVisible(!full());
+            MouseAdapter m = new MouseAdapter() { @Override public void mousePressed(MouseEvent e) { if (SwingUtilities.isLeftMouseButton(e)) start(e, WIDE | TALL); } @Override public void mouseDragged(MouseEvent e) { Sizer.this.mouseDragged(e); } @Override public void mouseReleased(MouseEvent e) { Sizer.this.mouseReleased(e); } };
+            grip.addMouseListener(m); grip.addMouseMotionListener(m); return this;
+        }
+        /** Os lados perto do mouse: GO e a esquerda, DOWN e o topo. */
+        private int near(MouseEvent e) {
+            int x = e.getX(), y = e.getY(), w = p.getWidth(), h = p.getHeight(), b = 4 * S, k = 16 * S; if (full() || x >= b && y >= b && x < w - b && y < h - b) return 0;
+            return (x < k && (x < b || y < k || y >= h - k) ? GO : x >= w - k && (x >= w - b || y < k || y >= h - k) ? WIDE : 0) | (y < k && (y < b || x < k || x >= w - k) ? DOWN : y >= h - k && (y >= h - b || x < k || x >= w - k) ? TALL : 0);
+        }
+        private void start(MouseEvent e, int how) { side = how; from = e.getLocationOnScreen(); was = win.getBounds(); }
+        @Override public void mouseMoved(MouseEvent e) { int n = near(e); p.setCursor(n == 0 ? null : Cursor.getPredefinedCursor(switch (n) { case GO -> Cursor.W_RESIZE_CURSOR; case WIDE -> Cursor.E_RESIZE_CURSOR; case DOWN -> Cursor.N_RESIZE_CURSOR; case TALL -> Cursor.S_RESIZE_CURSOR; case GO | DOWN -> Cursor.NW_RESIZE_CURSOR; case GO | TALL -> Cursor.SW_RESIZE_CURSOR; case WIDE | DOWN -> Cursor.NE_RESIZE_CURSOR; default -> Cursor.SE_RESIZE_CURSOR; })); }
+        @Override public void mouseExited(MouseEvent e) { if (from == null) p.setCursor(null); }
+        @Override public void mousePressed(MouseEvent e) { int n = SwingUtilities.isLeftMouseButton(e) ? near(e) : 0; if (n != 0) start(e, n); }
+        @Override public void mouseDragged(MouseEvent e) {
+            if (from == null) return; Point q = e.getLocationOnScreen(); int dx = q.x - from.x, dy = q.y - from.y; Rectangle r = new Rectangle(was); if ((side & GO) != 0) dx = Magnet.edge(win, was, was.x + dx, true) - was.x; if ((side & WIDE) != 0) dx = Magnet.edge(win, was, was.x + was.width + dx, true) - was.x - was.width; if ((side & DOWN) != 0) dy = Magnet.edge(win, was, was.y + dy, false) - was.y; if ((side & TALL) != 0) dy = Magnet.edge(win, was, was.y + was.height + dy, false) - was.y - was.height;
+            if ((side & (GO | WIDE)) != 0) r.width = Math.max(cw, (was.width + ((side & GO) != 0 ? -dx : dx)) / S) * S; if ((side & (DOWN | TALL)) != 0) r.height = Math.max(ch, (was.height + ((side & DOWN) != 0 ? -dy : dy)) / S) * S;
+            if ((side & GO) != 0) r.x = was.x + was.width - r.width; if ((side & DOWN) != 0) r.y = was.y + was.height - r.height; if (!r.equals(win.getBounds())) size(r);
+        }
+        @Override public void mouseReleased(MouseEvent e) { if (from == null) return; from = null; keep(); }
+        private void size(Rectangle r) { win.setBounds(r); win.validate(); win.repaint(); }
+        private void keep() { more = p.getWidth() / S - cw; taller = p.getHeight() / S - ch; App.CFG.setProperty(key, more + "," + taller); App.store(); }
+        void toggle() {
+            if (full()) { Rectangle r = normal; normal = null; size(r); } else { normal = win.getBounds(); fill(); } grip.setVisible(!full()); title.full(full());
+        }
+        /** Ocupa a tela, sem cobrir a barra de tarefas. */
+        void fill() { Rectangle a = area(); a.width = Math.max(cw, a.width / S) * S; a.height = Math.max(ch, a.height / S) * S; size(a); }
+    }
+
+    /** Um menu dentro de outro, com a seta a direita. */
+    static JMenu sub(String s, java.util.function.BooleanSupplier check, List<JMenuItem> items) {
+        JMenu m = menu(s, items.toArray(new JMenuItem[0])), r = new JMenu(plain(s)) {
+            /** O Java olha a tela inteira, e a lista cobriria a barra de tarefas. */
+            @Override protected Point getPopupMenuOrigin() { Point o = super.getPopupMenuOrigin(), at = getLocationOnScreen(); Rectangle a = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds(); if (a.contains(at)) o.y = Math.max(a.y - at.y, Math.min(o.y, a.y + a.height - getPopupMenu().getPreferredSize().height - at.y)); return o; }
+            @Override protected void paintComponent(Graphics g) {
+            boolean on = isSelected(); int w = getWidth() / S, h = getHeight() / S; rect(g, on ? NAVY : FACE, 0, 0, w, h); Color c = on ? Color.WHITE : Color.BLACK; if (check.getAsBoolean()) for (int i = 0; i < 7; i++) rect(g, c, 6 + i, (h - 13) / 2 + new int[] {5, 6, 7, 6, 5, 4, 3}[i], 1, 3);
+            text(g, s, 18, (h + 9) / 2, false, c); for (int i = 0; i < 4; i++) rect(g, c, w - 12 + i, h / 2 - 3 + i, 1, 7 - 2 * i); } };
+        r.setMnemonic(mnemonic(s)); r.setBorder(null); r.setOpaque(false); r.setPreferredSize(new Dimension((width(s, false) + 42) * S, 19 * S)); r.getPopupMenu().setBackground(FACE); r.getPopupMenu().setBorder(m.getPopupMenu().getBorder()); fill(r, items.toArray(new JMenuItem[0]));
+        int rows = Math.max(3, (GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds().height - 34 * S) / (19 * S)); if (items.size() > rows) new Roll(r.getPopupMenu(), rows); return r;
+    }
+    /** Uma lista maior que a tela: uma seta em cada ponta rola os itens, como no Windows 98. */
+    private static final class Roll implements LayoutManager {
+        private final JPopupMenu p; private final List<Item> all = new java.util.ArrayList<>(); private final int rows; private int top; private final JComponent[] ends = new JComponent[2];
+        Roll(JPopupMenu menu, int rows) {
+            p = menu; this.rows = rows; for (Component c : p.getComponents()) if (c instanceof Item i) { all.add(i); i.addChangeListener(e -> { int k = all.indexOf(i); if (i.isArmed() && (k < top || k >= top + rows)) to(k < top ? k : k - rows + 1); }); }
+            for (int k = 0; k < 2; k++) { int way = k * 2 - 1; javax.swing.Timer t = new javax.swing.Timer(70, e -> { if (p.isShowing()) to(top + way); else ((javax.swing.Timer) e.getSource()).stop(); }); ends[k] = new JComponent() { @Override protected void paintComponent(Graphics g) { int w = getWidth() / S; rect(g, FACE, 0, 0, w, 12); boolean on = way < 0 ? top > 0 : top < all.size() - rows; for (int i = 0; i < 4; i++) rect(g, on ? Color.BLACK : SHADOW, w / 2 - i, way < 0 ? 4 + i : 7 - i, 1 + 2 * i, 1); } };
+                ends[k].addMouseListener(new MouseAdapter() { @Override public void mouseEntered(MouseEvent e) { t.start(); } @Override public void mouseExited(MouseEvent e) { t.stop(); } }); p.add(ends[k]); }
+            p.addMouseWheelListener(e -> to(top + e.getWheelRotation() * 3)); p.setLayout(this); for (int i = 0; i < all.size(); i++) if (all.get(i).checked()) top = Math.max(0, Math.min(all.size() - rows, i - rows / 2));
+        }
+        private void to(int t) { t = Math.max(0, Math.min(all.size() - rows, t)); if (t == top) return; top = t; layoutContainer(p); p.repaint(); }
+        @Override public Dimension preferredLayoutSize(Container c) { int w = 0; for (Item i : all) w = Math.max(w, i.getPreferredSize().width); Insets s = c.getInsets(); return new Dimension(w + s.left + s.right, (rows * 19 + 24) * S + s.top + s.bottom); }
+        @Override public Dimension minimumLayoutSize(Container c) { return preferredLayoutSize(c); }
+        @Override public void layoutContainer(Container c) { Insets s = c.getInsets(); int w = c.getWidth() - s.left - s.right; for (int i = 0; i < all.size(); i++) { boolean in = i >= top && i < top + rows; all.get(i).setBounds(s.left, in ? s.top + (12 + (i - top) * 19) * S : -99 * S, w, 19 * S); } ends[0].setBounds(s.left, s.top, w, 12 * S); ends[1].setBounds(s.left, s.top + (12 + rows * 19) * S, w, 12 * S); }
+        @Override public void addLayoutComponent(String n, Component c) { }
+        @Override public void removeLayoutComponent(Component c) { }
+    }
 
     static class Lbl extends JLabel {
         final String raw;
@@ -177,12 +269,12 @@ final class W98 {
                 rect(g, on ? Color.WHITE : FACE, 2, 2, w - 20, h - 4); if (f) rect(g, NAVY, 3, 3, w - 22, h - 6);
                 Object v = comboBox.getSelectedItem(); Graphics q = g.create(0, 0, (w - 19) * S, h * S); text(q, v == null ? "" : v.toString(), 5, (h + 9) / 2, false, !on ? SHADOW : f ? Color.WHITE : Color.BLACK); q.dispose();
             }
-            @Override protected ComboPopup createPopup() { BasicComboPopup p = new BasicComboPopup(comboBox); p.setBorder(BorderFactory.createLineBorder(Color.BLACK, S)); return p; }
+            @Override protected ComboPopup createPopup() { BasicComboPopup p = new BasicComboPopup(comboBox) { @Override protected JScrollPane createScroller() { JScrollPane sp = super.createScroller(); JScrollBar b = sp.getVerticalScrollBar(); b.setUI(new App.Scroll()); b.setPreferredSize(new Dimension(16 * S, 16)); return sp; } }; p.setBorder(BorderFactory.createLineBorder(Color.BLACK, S)); return p; }
         }
     }
 
     static class Group extends JPanel {
-        final String title;
+        String title;
         Group(String t) { super(null); title = t; setOpaque(false); }
         /** As setas do BPM ficam sobre o campo: sem isto, ele se redesenha por cima delas. */
         @Override public boolean isOptimizedDrawingEnabled() { return false; }
@@ -236,23 +328,29 @@ final class W98 {
 
     /** Faixa azul do titulo, com arrastar, minimizar e fechar. */
     static class Title extends JComponent {
-        Point from; final Window win; String title; final Image icon;
+        Point from; private List<Window> group = List.of(); final Window win; String title; final Image icon; private Sizer sizer; private JButton max; private final int base;
         Title(Window w, String t, Image ic, Runnable min, Runnable close, int width) {
-            win = w; title = t; icon = ic; setLayout(null);
+            win = w; title = t; icon = ic; base = width; setLayout(new Stick(width, 18));
             if (close != null) tool(width - 18, 0, Lang.get("close"), close);
-            if (min != null) { tool(width - 34, 2, Lang.get("max"), () -> {}); tool(width - 50, 1, Lang.get("min"), min); }
+            if (min != null) { max = tool(width - 34, 2, Lang.get("max"), () -> sizer.toggle()); max.setEnabled(false); tool(width - 50, 1, Lang.get("min"), min); }
             MouseAdapter m = new MouseAdapter() {
-                @Override public void mousePressed(MouseEvent e) { from = SwingUtilities.isLeftMouseButton(e) ? e.getPoint() : null; }
-                @Override public void mouseDragged(MouseEvent e) { if (from != null) { Point p = e.getLocationOnScreen(); win.setLocation(p.x - from.x - getX() , p.y - from.y - getY()); } }
+                @Override public void mousePressed(MouseEvent e) { from = SwingUtilities.isLeftMouseButton(e) ? e.getPoint() : null; if (from != null) group = Magnet.group(win); }
+                @Override public void mouseClicked(MouseEvent e) { if (sizer != null && e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) sizer.toggle(); }
+                @Override public void mouseDragged(MouseEvent e) { if (from != null && (sizer == null || !sizer.full())) { Point p = e.getLocationOnScreen(); Magnet.move(win, group, p.x - from.x - getX(), p.y - from.y - getY()); } }
             };
             addMouseListener(m); addMouseMotionListener(m);
         }
-        private void tool(int x, int kind, String name, Runnable r) {
+        /** Liga o botao Maximizar. Numa caixa de dialogo ele aparece ao lado do Minimizar apagado, como no Windows. */
+        void sizer(Sizer z) { sizer = z; stick(this, WIDE); if (max == null) { max = tool(base - 34, 2, Lang.get("max"), () -> sizer.toggle()); tool(base - 50, 1, Lang.get("min"), () -> {}).setEnabled(false); } max.setEnabled(true); full(z.full()); }
+        void full(boolean b) { max.getAccessibleContext().setAccessibleName(Lang.get(b ? "restore" : "max")); repaint(); }
+        private JButton tool(int x, int kind, String name, Runnable r) {
             JButton b = new JButton() { @Override protected void paintComponent(Graphics g) {
                 boolean dn = getModel().isArmed() && getModel().isPressed(); int o = dn ? 1 : 0; rect(g, FACE, 0, 0, 16, 14); if (dn) { edge(g, DARK, Color.WHITE, 0, 0, 16, 14); edge(g, SHADOW, LIGHT, 1, 1, 14, 12); } else raised(g, 0, 0, 16, 14);
-                if (kind == 1) rect(g, Color.BLACK, 4 + o, 9 + o, 6, 2); else if (kind == 2) { edge(g, Color.WHITE, Color.WHITE, 4, 3, 9, 9); edge(g, SHADOW, SHADOW, 3, 2, 9, 9); rect(g, SHADOW, 3, 3, 9, 1); } else for (int i = 0; i < 7; i++) { rect(g, Color.BLACK, 4 + i + o, 3 + i + o, 2, 1); rect(g, Color.BLACK, 10 - i + o, 3 + i + o, 2, 1); } } };
-            b.setBorder(null); b.setContentAreaFilled(false); b.setFocusable(false); b.setEnabled(kind != 2); b.getAccessibleContext().setAccessibleName(name); b.addActionListener(e -> r.run()); put(this, b, x, 2, 16, 14);
+                if (kind == 1) { if (!isEnabled()) rect(g, Color.WHITE, 5, 10, 6, 2); rect(g, isEnabled() ? Color.BLACK : SHADOW, 4 + o, 9 + o, 6, 2); } else if (kind == 2 && isEnabled() && sizer != null && sizer.full()) { box(g, 5 + o, 2 + o, 6, 6); rect(g, FACE, 3 + o, 5 + o, 6, 6); box(g, 3 + o, 5 + o, 6, 6); }
+                else if (kind == 2 && isEnabled()) box(g, 3 + o, 2 + o, 9, 9); else if (kind == 2) { edge(g, Color.WHITE, Color.WHITE, 4, 3, 9, 9); edge(g, SHADOW, SHADOW, 3, 2, 9, 9); rect(g, SHADOW, 3, 3, 9, 1); } else for (int i = 0; i < 7; i++) { rect(g, Color.BLACK, 4 + i + o, 3 + i + o, 2, 1); rect(g, Color.BLACK, 10 - i + o, 3 + i + o, 2, 1); } } };
+            b.setBorder(null); b.setContentAreaFilled(false); b.setFocusable(false); b.getAccessibleContext().setAccessibleName(name); b.addActionListener(e -> r.run()); return stick(put(this, b, x, 2, 16, 14), GO);
         }
+        private static void box(Graphics g, int x, int y, int w, int h) { edge(g, Color.BLACK, Color.BLACK, x, y, w, h); rect(g, Color.BLACK, x, y + 1, w, 1); }
         @Override protected void paintComponent(Graphics g) {
             boolean on = win.isActive() || win.getOwnedWindows().length == 0 && win.isFocused();
             ((Graphics2D) g).setPaint(new GradientPaint(0, 0, on ? NAVY : SHADOW, getWidth(), 0, on ? SKY : new Color(0xB5B5B5))); g.fillRect(0, 0, getWidth(), getHeight());
@@ -263,7 +361,7 @@ final class W98 {
 
     /** Moldura cinza com relevo; o conteudo usa posicoes fixas. */
     static JPanel frame(Window w, String title, Image icon, int cw, int ch, Runnable min, Runnable close) {
-        JPanel p = new JPanel(null) { @Override protected void paintComponent(Graphics g) { rect(g, FACE, 0, 0, cw, ch); windowEdge(g, 0, 0, cw, ch); } };
+        JPanel p = new JPanel(null) { @Override protected void paintComponent(Graphics g) { int w = getWidth() / S, h = getHeight() / S; rect(g, FACE, 0, 0, w, h); windowEdge(g, 0, 0, w, h); } };
         p.setPreferredSize(new Dimension(cw * S, ch * S));
         Title t = put(p, new Title(w, title, icon, min, close, cw - 6), 3, 3, cw - 6, 18);
         w.addWindowListener(new WindowAdapter() { @Override public void windowActivated(WindowEvent e) { t.repaint(); } @Override public void windowDeactivated(WindowEvent e) { t.repaint(); } });
@@ -273,10 +371,14 @@ final class W98 {
     static class Dlg extends JDialog {
         final JPanel p;
         Dlg(Window o, String title, int w, int h, boolean canClose) {
-            super(o, title, ModalityType.APPLICATION_MODAL); setUndecorated(true); setDefaultCloseOperation(canClose ? DISPOSE_ON_CLOSE : DO_NOTHING_ON_CLOSE);
+            super(o, title, free(o) ? ModalityType.DOCUMENT_MODAL : ModalityType.APPLICATION_MODAL); setUndecorated(true); setDefaultCloseOperation(canClose ? DISPOSE_ON_CLOSE : DO_NOTHING_ON_CLOSE);
             p = frame(this, title, null, w, h, null, canClose ? this::dispose : null); setContentPane(p);
             if (canClose) key(p, "ESCAPE", this::dispose);
         }
+        /** O Styler fica fora das janelas que travam o programa; as janelas dele travam so ele. */
+        private static boolean free(Window o) { for (; o != null; o = o.getOwner()) if (o.getModalExclusionType() != ModalExclusionType.NO_EXCLUDE) return true; return false; }
+        /** F1 abre a ajuda desta janela. */
+        Dlg help(App a, String topic) { key(p, "F1", () -> Help.open(a, this, topic)); return this; }
         void open(Btn def) { if (def != null) { def.def(); getRootPane().setDefaultButton(def); } pack(); setLocationRelativeTo(getOwner()); if (def != null) SwingUtilities.invokeLater(def::requestFocusInWindow); setVisible(true); }
     }
 
@@ -304,9 +406,17 @@ final class W98 {
         }
         Item set(String s) { raw = s; setText(plain(s)); setMnemonic(mnemonic(s)); setPreferredSize(new Dimension((width(s, false) + 18 + (key.isEmpty() ? 14 : 34 + width(key, false))) * S, 19 * S)); return this; }
         Item check(boolean b) { check = b; repaint(); return this; }
+        /** O clique nao fecha o menu, e a marca acompanha o que a pessoa escolhe. */
+        Item stay(java.util.function.BooleanSupplier b) { stay = true; when = b; return this; }
+        private boolean stay; private java.util.function.BooleanSupplier when;
+        boolean checked() { return when != null ? when.getAsBoolean() : check; }
+        @Override protected void processMouseEvent(MouseEvent e) {
+            if (!stay || e.getID() != MouseEvent.MOUSE_RELEASED || !isEnabled() || !contains(e.getPoint())) { super.processMouseEvent(e); return; }
+            fireActionPerformed(new ActionEvent(this, ActionEvent.ACTION_PERFORMED, getActionCommand())); for (MenuElement x : MenuSelectionManager.defaultManager().getSelectedPath()) x.getComponent().repaint();
+        }
         @Override protected void paintComponent(Graphics g) {
             boolean on = isArmed(); int w = getWidth() / S, h = getHeight() / S; rect(g, on ? NAVY : FACE, 0, 0, w, h); Color c = !isEnabled() ? SHADOW : on ? Color.WHITE : Color.BLACK;
-            if (check) for (int i = 0; i < 7; i++) rect(g, c, 6 + i, (h - 13) / 2 + new int[] {5, 6, 7, 6, 5, 4, 3}[i], 1, 3);
+            if (checked()) for (int i = 0; i < 7; i++) rect(g, c, 6 + i, (h - 13) / 2 + new int[] {5, 6, 7, 6, 5, 4, 3}[i], 1, 3);
             text(g, raw, 18, (h + 9) / 2, false, c); text(g, key, w - 14 - width(key, false), (h + 9) / 2, false, c);
         }
     }
@@ -314,16 +424,17 @@ final class W98 {
 
     // ---------- mensagens ----------
     static final int WARN = 0, ERROR = 1;
-    static boolean message(Window o, int kind, String msg, boolean ask) {
+    static boolean message(Window o, int kind, String msg, boolean ask) { return ask ? choose(o, kind, msg, 1, "yes", "no") == 0 : choose(o, kind, msg, 0, "ok") == 0; }
+    /** Devolve o numero do botao clicado, ou -1 se a pessoa fechou a janela. */
+    static int choose(Window o, int kind, String msg, int def, String... keys) {
         int tw = 0; String[] l = msg.split("\n"); for (String s : l) tw = Math.max(tw, width(s, false));
-        int w = Math.max(200, tw + 72), h = 98; boolean[] r = {false};
+        int row = keys.length * 81 - 6, w = Math.max(Math.max(200, tw + 72), row + 28), h = 98; int[] r = {-1};
         Dlg d = new Dlg(o, "Salvahelix", w, h, true);
         put(d.p, new JComponent() { @Override protected void paintComponent(Graphics g) { symbol((Graphics2D) g, kind); } }, 14, 29, 32, 32);
         put(d.p, new Lbl(msg) { }, 58, 29, tw + 2, 32);
-        Btn yes = new Btn(Lang.get(ask ? "yes" : "ok"), () -> { r[0] = true; d.dispose(); }), no = null;
-        if (ask) { no = new Btn(Lang.get("no"), d::dispose); put(d.p, yes, w / 2 - 78, 67, 75, 23); put(d.p, no, w / 2 + 3, 67, 75, 23); } else put(d.p, yes, (w - 75) / 2, 67, 75, 23);
+        Btn[] b = new Btn[keys.length]; for (int i = 0; i < b.length; i++) { int k = i; b[i] = put(d.p, new Btn(Lang.get(keys[i]), () -> { r[0] = k; d.dispose(); }), (w - row) / 2 + i * 81, 67, 75, 23); }
         d.getAccessibleContext().setAccessibleDescription(msg);
-        d.open(ask ? no : yes); return r[0];
+        d.open(b[def]); return r[0];
     }
     private static void symbol(Graphics2D g, int kind) {
         BufferedImage im = WinIcons.pack(kind == WARN ? "aviso" : "erro"); if (im != null) { g.drawImage(im, 0, 0, 32 * S, 32 * S, null); return; }

@@ -1,0 +1,432 @@
+; Help texts in English. Edit in Notepad and save: the open Help window updates when you return to it.
+;
+; = Name                          starts a book ("=" alone: topics outside the books)
+; == Name                         starts a book inside the last book
+; # code | Title | words          starts a topic (the words are the Index keywords, divided by ;)
+; 1. Text                         numbered step (the title gets "To ..." on the page)
+; - Text                          bullet
+; ! Text                          note
+; > code                          related topic
+; *Text*                          bold
+;
+; Do not change the codes: F1 in each window uses the code of the topic. You can change the title.
+; The tree cuts a title of more than about 28 letters.
+
+=
+# bemvindo | Welcome to Help | F1;help
+Use Help to learn more about Salvahelix.
+- Click the *Contents* tab to see the topics by subject.
+- Click the *Index* tab to find a keyword.
+- Click the *Search* tab to find a word in the text.
+! Press F1 in a program window to see the help for that window.
+> gerar
+> teclas
+
+= Introducing Salvahelix
+
+# oque | What is Salvahelix | name of the song;Salvahelix;SoundHelix
+Salvahelix is a program based on SoundHelix 0.9.
+It algorithmically generates a full song from a name using constrained random generation (CRG). The style defines the rules, and SoundHelix makes random selections inside those rules.
+The generator has these stages:
+- *Random seed:* the program calculates a 64-bit number from the name. Capital letters do not change this number.
+- *Structure:* the song has bars, beats and ticks. A tick is the smallest unit of time.
+- *Harmony:* the HarmonyEngine selects the chord sequence for the song.
+- *Arrangement:* the ArrangementEngine selects the instruments that play in each part of the song.
+- *Sequences:* a SequenceEngine for each instrument changes the patterns and the chords into notes.
+- *Sound:* the synthesizer plays the MIDI notes with the sound bank.
+Each engine gets its random numbers from the random seed.
+> partes
+> gerar
+
+# partes | Name, style, adjustments | adjustments;name of the song;style
+What each part does:
+- *Name:* each name generates a different song.
+- *Style:* sets the instruments, the rhythm and the chords.
+- *Adjustments:* change the BPM, the key and the length.
+The same name, with the same style and the same adjustments, always generates the same song.
+> gerar
+> ajustar
+
+# gerar | Generate a song | generate a song;name of the song;random name
+1. In *Name*, type a name or click *Random name*.
+2. In *Style*, select a style.
+3. Click *Generate*.
+4. Click *Play*.
+! If you click *Play* first, the program generates the song from the parameters and plays it.
+> ajustar
+> instrumentos
+> salvar
+
+# teclas | Shortcut keys | keyboard shortcuts;shortcut keys
+In the main window:
+- *F1:* open Help
+- *F5:* generate the song
+- *F6:* get a random name
+- *F7:* play or pause
+- *F8:* stop
+- *F9:* repeat
+- *Ctrl+S:* save the song
+- *Ctrl+D:* add to the favorites
+- *Ctrl+H:* open the history
+- *Ctrl+M:* open the Volume Mixer
+- *Ctrl+G:* open Batch Gen
+- *Ctrl+E:* export a loop
+- *Ctrl+T:* open the Style Manager
+- *Ctrl+Y:* open SalvaHelix Styler
+! The menus show the keys of the other windows.
+
+= Songs
+
+# ajustar | Change BPM, key and length | Automatic;BPM;key;length;Manual
+1. In *Adjustments*, click *Manual*.
+2. Type a BPM from 40 to 240.
+3. Select the key.
+4. Type the length. For minutes, use the form mm:ss (minutes and seconds). Salvahelix will warn you if the value is outside the range of the style.
+5. Click *Generate*.
+> gerar
+> opcoes
+
+# instrumentos | Toggle instruments on and off | instruments, on and off
+To toggle the sound of an instrument, mark or unmark its box in *Instruments*.
+You can do this while the song plays.
+! The saved files will have only the instruments that you marked.
+> mixer
+
+# reproduzir | Play, pause and repeat | master volume;mute;pause;play the song;repeat
+1. Click *Play*. The button changes to *Pause*.
+2. To go to a different point of the song, drag the *Playback* slider.
+3. To return to the start, click *Stop*.
+- To repeat the song, click *Repeat* on the *Music* menu.
+- To change the volume, drag the slider next to the speaker.
+- To mute the sound, click the speaker.
+! The master volume does not change the saved files.
+> mixer
+
+# salvar | Save the song | MIDI;MP3;save the song;WAV
+1. Click *Save*.
+2. Select the folder and type the file name.
+3. In *Type*, select the type of file.
+4. Click *Save*.
+Types of file:
+- *WAV:* uncompressed audio, to edit or use in games.
+- *MP3:* compressed audio, to listen to and share.
+- *MIDI:* score of the song, to change in another DAW (Digital Audio Workstation) program.
+! The MP3 takes longer to save.
+> lote
+> loop
+
+# historico | Use history and favorites | favorites;history
+Salvahelix keeps the last 20 songs that you generated. You can see them in *History and favorites*, on the *History* menu!
+1. On the *History* menu, click *History and favorites*.
+2. Click a song.
+3. Click *Play*.
+
+To save a song as a favorite:
+1. On the *History* menu, click *History and favorites*.
+2. Click a song.
+3. Click *Favorite*.
+
+= Tools
+
+# mixer | Use the Volume Mixer | Volume Mixer;volume of the instruments
+1. On the *Tools* menu, click *Volume mixer*.
+2. Drag the volume slider of the instrument.
+- *Mute* removes the sound of the instrument.
+- *Reset volumes*, on the *Options* menu of the mixer, sets the normal values again.
+! The volume of each instrument also applies to the saved files.
+> instrumentos
+
+# lote | Generate many songs | Batch Gen;list of names
+1. On the *Tools* menu, click *Batch Gen*.
+2. Click *Random* and type the number of songs, or click *List* and type one name on each line.
+3. Select the folder and the type of file.
+4. Click *Generate*.
+! All the songs use the same style and the same adjustments as the main window.
+> salvar
+
+# loop | Export a loop | export a loop;games;loop
+You can generate loops with Salvahelix and use them in games or other stuff!
+1. On the *Tools* menu, click *Export Loop*.
+2. Select what you want to export: only the full song, one file for each instrument, or both.
+3. Select the length and the first bar.
+4. To test the loop, click *Listen*.
+5. Click *Export*.
+! The program will automatically show a good first bar for the loop.
+> salvar
+
+= Options
+
+# opcoes | Change the options | default key;icon;language;options;size of the program
+1. Click *Options*.
+2. Change the options that you want.
+3. Click *OK*.
+What each option does:
+- *Program language:* Portuguese or English.
+- *Name language:* the language of the random names. *Automatic* uses the program language.
+- *Key names:* C, D, E or Dó, Ré, Mi.
+- *Default key:* the first key that *Manual* shows.
+- *Length in:* minutes or bars.	
+- *Size:* makes the text and the buttons of the program larger.
+- *Icon:* changes the icon of the window.
+- *Sound bank:* Select another file with instrument sounds.
+> bancos
+
+# bancos | Use another sound bank | SF2;sound bank;soundfonts
+You can also load sound banks in the program! A sound bank is a file with the sounds of the instruments.
+1. Click *Options*.
+2. In *Sound bank*, click *Browse*.
+3. Select an .sf2 file or a .dls file.
+4. Click *OK*.
+! The list will also show the files in the *soundfonts* folder, in the root folder of the program.
+! Salvahelix cannot open .sf3 files.
+> opcoes
+
+= Style Manager
+
+# gerenciador | Manage your Styles and test them | hide a style;list of styles;listen to a style
+The Style Manager shows all the styles in the program.
+The list shows the name, the BPM, the time signature and the author of each style. To test them:
+1. Select a style.
+2. Click *Listen*. The program generates a song with that style.
+3. To stop the song, click *Stop*.
+! To remove a style from the main window, clear the box next to its name. This does not delete the style.
+> copias
+
+# copias | Duplicate and delete styles | delete a style;duplicate a style;edit a style
+The built-in styles are locked, and you cannot edit or delete them. To edit one, make a copy:
+1. Click the style.
+2. Click *Duplicate*.
+3. Click *Edit*. The copy opens in SalvaHelix Styler.
+- *Delete* deletes the selected style. You cannot undo this.
+> styler
+> arquivos
+
+# arquivos | Import and export styles | export a style;import a style;XML
+Salvahelix reads SoundHelix XML files. You can import and export them!
+- *Export* saves the selected style in an .xml file.
+- *Import* loads an .xml file into Salvahelix.
+! The program tests the style first, so it does not load a damaged .xml file.
+> gerenciador
+
+= SalvaHelix Styler
+
+# usarstyler | Use SalvaHelix Styler | DAW;rows of the Styler;SalvaHelix Styler
+SalvaHelix Styler is a simple DAW (Digital Audio Workstation) to make your own styles. Each row is an instrument, and each square is a step of the rhythm.
+What each part of a row does:
+- *Light:* turns the instrument on or off.
+- *Knob:* changes the volume.
+- *Name:* opens the properties of the instrument.
+- *Steps:* set when the instrument plays.
+To add an instrument, click the *+* on the last row.
+> styler
+> passos
+> faixas
+
+# styler | Create a style | create a style;SalvaHelix Styler
+A style contains the instruments, the rhythm and the chords. Salvahelix uses the style to generate a different song for each name.
+1. On the *Tools* menu, click *SalvaHelix Styler*.
+2. Select *Blank*. Then click *Open*.
+3. Set the BPM and the time signature.
+4. Click the *+* and select *Drum*. To select a drum, such as the kick, click the name of the track.
+5. Turn on the steps where the drum plays. Do the same for the snare and the hi-hat.
+6. Click the *+* and select *Instrument*. Select the sound and the notes, such as *Bass* or *Chord*.
+7. Click *Chords*. Make the sequence, then click *OK*.
+8. Click *Listen*. Change what you want while the song plays.
+9. Click *Save*. Then type the name and the author.
+10. In the main window, select your style and click *Generate*.
+! To start from a complete style, select a template in step 2.
+! If there are no chords, the full song uses only one chord.
+! The styles that you saved are on the *My Styles* tab.
+> passos
+> faixas
+> acordes
+> ouvir
+
+# infoestilo | Change the name and author | author of the style;name of the style;properties of the style
+1. On the *File* menu, click *Style properties*.
+2. Type the name and the author.
+3. Click *OK*.
+> styler
+
+# passos | Turn steps on and off | Automatic;rhythm;steps;Sustained
+Each track is an instrument, and each square is a step. The instrument will only play on the steps that are on.
+- Click a step to toggle it. When you turn on a step, the instrument plays.
+- Drag to change many steps at the same time.
+- Use the right mouse button to turn steps off.
+! A short rhythm will repeat until the end of the track.
+To change the type of rhythm, click the instrument with the right mouse button:
+- *Steps:* You add a custom rhythm.
+- *Automatic:* SoundHelix makes a random rhythm for each song.
+- *Sustained:* Each note has the length of the whole chord. However, drums do not have this option.
+> faixas
+
+# faixas | Add instruments | add an instrument;delete an instrument;drums
+1. Click the *+* on the last track.
+2. Select *Instrument* or *Drum*.
+To delete an instrument, click on its track with the right mouse button. Then click *Delete*.
+> propriedades
+> ordenar
+
+# ordenar | Duplicate and move tracks | duplicate a track;move a track;order of the tracks
+- To duplicate a track, click it with the right mouse button. Then click *Duplicate*. When you change the copy, the original stays the same.
+- To change the order, drag the name of the track up or down. The song stays the same.
+! A style can have a maximum of 15 instruments, plus the drums. The copy of a drum uses a similar sound.
+> faixas
+
+# ajustes | Change BPM, time and swing | BPM;swing;time signature
+The program gets a random BPM between two values for each song. For a constant BPM, type the same value in the two boxes.
+The time signature applies to the full style.
+*Swing* delays every second step. A higher value gives a longer delay.
+! The program adjusts the rhythms and the chords to the new time signature.
+> passos
+
+# ouvir | Listen to and save the style | listen to the style;save the style
+1. Click *Listen* or press F7.
+2. Change the steps while the song plays to hear them.
+3. Click *Stop* or press F8.
+4. Click *Save*.
+! *Listen* always plays the same song. To hear a different song, change the name in the Styler options.
+> opstyler
+> gerenciador
+
+# opstyler | Change the Styler options | options of the Styler;repeat the song;start window
+1. On the *Edit* menu, click *Options*.
+2. Change the options that you want.
+3. Click *OK*.
+What each option does:
+- *Name:* always plays the song with this name.
+- *Random name:* plays a different song each time you click *Listen*.
+- *From the beginning:* plays the introduction.
+- *Repeat:* plays the song continuously.
+- *Step sounds:* plays the instrument when you click.
+- *Start window:* shows the templates when the Styler opens.
+> ouvir
+
+== Properties
+
+# propriedades | Change the instrument sound | keyboard;properties;sound of the instrument
+1. In SalvaHelix Styler, click the name of the instrument.
+2. Select the sound in the list.
+3. To hear the sound, click the keyboard.
+4. Click *OK*.
+To cancel all the changes, click *Cancel*.
+> botoes
+> notas
+
+# botoes | Use the knobs | Gate;Pan;Presence;Velocity;volume
+Drag the knob up or down. Double-click it to set the normal value.
+What each knob does:
+- *Volume:* The level of the sound.
+- *Pan:* The position of the sound, from left to right.
+- *Velocity:* The force of the notes.
+- *Gate:* The length of each note.
+- *Presence:* How much the instrument plays in the song.
+> propriedades
+
+# notas | Select notes and octave | notes of the instrument;octave
+The *Notes* box sets the notes that the instrument plays on each step:
+- *Chord:* the three notes of the chord.
+- *Bass:* only the main note.
+- *One at a time:* the notes of the chord, in order.
+- *Random:* The program generates a melody.
+The *Octave* box makes the sound lower or higher.
+To hear a note, click a key.
+The root of the instrument is marked with blue, right click to change it.
+! If the root is not C, the instrument can sound out of tune with the others.
+> propriedades
+
+== Chords
+
+# usaracordes | Use Chords | chords;piano roll
+Use the Chords window to set the chords of the Style. The instruments get their notes from these chords.
+The grid is a piano roll. Low notes are at the bottom, and high notes are at the top. Time goes from left to right, and the numbers at the top are the bars.
+Three notes in the same column make a chord. The name of the chord shows above it, such as *Am*. If the chord has missing notes, you see *1/3* or *2/3*.
+> acordes
+> mover
+> tocar
+
+# acordes | Add notes and chords | add notes;chords;piano roll
+1. Click the arrow next to *Chord* and select a type, such as *Major*.
+2. Click the grid at the point where the chord starts.
+3. To hear other notes, drag the chord before you release the mouse button.
+To add a random chord, click the arrow next to *Chord* and select *Automatic (?)*. SoundHelix selects a chord for each song.
+To add one note at a time, click *Note*. Then put three notes in the same column.
+> tocar
+> mover
+> cores
+
+# mover | Move, resize and erase | erase notes;move notes;resize notes
+- Drag a chord to move it.
+- To move only one note, click *Note* and drag the note.
+- Drag a chord across the next chord and they will switch places.
+- Drag the edge to change the length. The chord next to it also changes, and new chords get the same length.
+- Use the *Eraser* or the right mouse button to erase a note.
+- To erase a full chord, click its name on the ruler with the right mouse button.
+> acordes
+
+# cores | Colors of the chords | colors of the notes;question mark
+What each color shows:
+- *Dark blue:* the chord is complete.
+- *Light blue with "?":* SoundHelix makes a random chord for each song.
+- *Red:* the chord is not complete. It must have three notes.
+! You cannot confirm while a chord is incomplete.
+> acordes
+
+# sequencias | Use more than one sequence | sequences
+Each tab is a sequence of chords. The program uses one of them, at random, for each song.
+1. To create a sequence, click the *+* tab.
+2. To change the name, double-click the tab.
+To duplicate or delete a sequence, click its tab with the right mouse button.
+> acordes
+
+# tocar | Listen to the chords | arrow keys;listen to the chords;play the chords
+To hear one chord:
+- Click the chord in the piano roll. The sound continues while you hold the mouse button.
+- Drag the mouse across the names of the chords on the ruler. You hear each chord in sequence.
+- Press the left arrow key or the right arrow key to go to the next chord.
+To hear the full sequence:
+1. Click on the bar ruler to set the start point.
+2. Click *Play* or press the space bar.
+To repeat the sequence, click *Repeat* or press F9.
+! The green line shows the current point. You can change the notes while the sequence plays.
+> mover
+
+# zoom | Zoom the piano roll | View;zoom
+- Hold Ctrl and turn the mouse wheel.
+- On the *View* menu, click *Zoom in* or *Zoom out*.
+- Press Ctrl+0 to set the normal size.
+> tocar
+
+# opacordes | Change the Chords options | chord options;grid;note sounds;playback cursor
+1. On the *Edit* menu, click *Options*.
+2. Change the options that you want.
+3. Click *OK*.
+What each option does:
+- *Instrument:* selects the sound that plays the chords.
+- *Grid:* half a beat, one beat or one bar.
+- *Note sounds:* plays the note when you click.
+- *Follow playback cursor:* moves the view with the green line.
+! The instrument in this window does not change the instruments of the style.
+> acordes
+> tocar
+
+= Troubleshooting
+
+# semsom | The song has no sound | sound, problems
+- Make sure that the speaker in the main window is not muted.
+- Increase the master volume and the volumes in the *Volume Mixer*.
+- Select a minimum of one instrument.
+- Make sure that the speakers or the headphones have power and that Windows has sound.
+! You can save the song in a file, also without sound.
+> reproduzir
+
+# naogera | The song does not generate | generate a song, problems
+- Try a different name.
+- In *Manual*, try a different length.
+- If you made the style, open it in SalvaHelix Styler and click *Listen* to test it.
+> ajustar
+
+# sumiu | Show a hidden style | styles, hidden
+1. On the *Tools* menu, click *Style Manager*.
+2. Select the box next to the name of the style.
+> gerenciador

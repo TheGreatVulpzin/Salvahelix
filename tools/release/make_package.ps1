@@ -48,7 +48,7 @@ $date = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
 [IO.File]::WriteAllText((Join-Path $package 'version.txt'), "$Version`ncommit $commit`nbuilt $date`n", [Text.UTF8Encoding]::new($false))
 
 # A small Java with only what the program uses.
-& jlink --add-modules java.base,java.desktop --strip-debug --no-header-files --no-man-pages --output (Join-Path $package 'java')
+& jlink --add-modules java.base,java.desktop,java.logging,java.management,jdk.unsupported --strip-debug --no-header-files --no-man-pages --output (Join-Path $package 'java')
 if ($LASTEXITCODE -ne 0) { throw 'jlink failed.' }
 if (-not (Test-Path -LiteralPath (Join-Path $package 'java\bin\javaw.exe'))) { throw 'The Java folder has no javaw.exe.' }
 
